@@ -7,8 +7,20 @@ import { __resetRateLimitForTests, RATE_LIMITS } from "@/lib/rate-limit";
 
 // Mock the service-role client factory — requireApiKey only stashes
 // the returned client in the context; tests never call through it.
+// User-session auth calls auth.getUser and reads the profile, so the
+// mock exposes just those two paths.
+const getUser = vi.fn();
+const profileResult = vi.fn();
 vi.mock("@/lib/flows/admin-client", () => ({
-  supabaseAdmin: () => ({ __isMockAdminClient: true }),
+  supabaseAdmin: () => ({
+    __isMockAdminClient: true,
+    auth: { getUser: (jwt: string) => getUser(jwt) },
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: () => profileResult() }),
+      }),
+    }),
+  }),
 }));
 
 // Mock the store so we control which row a hash resolves to.
@@ -47,6 +59,9 @@ beforeEach(() => {
   __resetRateLimitForTests();
   findActiveKeyByHash.mockReset();
   touchLastUsed.mockReset();
+  getUser.mockReset();
+  profileResult.mockReset();
+  delete process.env.API_ALLOW_USER_TOKENS;
 });
 
 afterEach(() => {
@@ -148,5 +163,63 @@ describe("requireApiKey", () => {
       "rate_limited",
       429,
     );
+  });
+});
+
+describe("requireApiKey with a signed-in user's token (mobile)", () => {
+  const JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyLTEifQ.c2lnbmF0dXJl";
+
+  function signedIn(role: string | null, accountId: string | null = "acct-9") {
+    getUser.mockResolvedValue({ data: { user: { id: "user-1" } }, error: null });
+    profileResult.mockResolvedValue({
+      data: accountId ? { account_id: accountId, account_role: role } : null,
+      error: null,
+    });
+  }
+
+  it("resolves the account and role from the profile", async () => {
+    signedIn("agent");
+    const ctx = await requireApiKey(reqWith(`Bearer ${JWT}`));
+    expect(getUser).toHaveBeenCalledWith(JWT);
+    expect(ctx.authType).toBe("user_session");
+    expect(ctx.accountId).toBe("acct-9");
+    expect(ctx.userId).toBe("user-1");
+    expect(ctx.role).toBe("agent");
+    expect(ctx.keyId).toBeNull();
+    expect(ctx.createdBy).toBe("user-1");
+    expect(ctx.scopes).toContain("messages:send");
+    expect(findActiveKeyByHash).not.toHaveBeenCalled();
+  });
+
+  it("401s when Supabase rejects the token", async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: new Error("bad jwt") });
+    await expectApiError(requireApiKey(reqWith(`Bearer ${JWT}`)), "unauthorized", 401);
+  });
+
+  it("401s when the user has no account", async () => {
+    signedIn(null, null);
+    await expectApiError(requireApiKey(reqWith(`Bearer ${JWT}`)), "unauthorized", 401);
+  });
+
+  it("403s when the role doesn't grant the scope", async () => {
+    signedIn("viewer");
+    await expectApiError(
+      requireApiKey(reqWith(`Bearer ${JWT}`), "messages:send"),
+      "forbidden",
+      403,
+    );
+  });
+
+  it("lets admins broadcast", async () => {
+    signedIn("admin");
+    const ctx = await requireApiKey(reqWith(`Bearer ${JWT}`), "broadcasts:send");
+    expect(ctx.role).toBe("admin");
+  });
+
+  it("can be switched off with API_ALLOW_USER_TOKENS=false", async () => {
+    process.env.API_ALLOW_USER_TOKENS = "false";
+    signedIn("admin");
+    await expectApiError(requireApiKey(reqWith(`Bearer ${JWT}`)), "unauthorized", 401);
+    expect(getUser).not.toHaveBeenCalled();
   });
 });

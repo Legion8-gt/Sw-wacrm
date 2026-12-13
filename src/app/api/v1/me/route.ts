@@ -23,7 +23,9 @@ export async function GET(request: Request) {
     const name = await getAccountName(ctx.accountId);
     return ok({
       account: { id: ctx.accountId, name },
-      key: { id: ctx.keyId, scopes: ctx.scopes },
+      auth: ctx.authType,
+      key: ctx.keyId ? { id: ctx.keyId, scopes: ctx.scopes } : null,
+      user: ctx.userId ? { id: ctx.userId, role: ctx.role, scopes: ctx.scopes } : null,
     });
   } catch (err) {
     return toApiErrorResponse(err);

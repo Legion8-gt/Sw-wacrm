@@ -35,19 +35,32 @@ import { hashApiKey, looksLikeApiKey } from '@/lib/api-keys/keys';
 import { hasScope, type ApiScope } from '@/lib/api-keys/scopes';
 import { forbidden, rateLimited, unauthorized } from '@/lib/api/v1/respond';
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
+import { isAccountRole, type AccountRole } from './roles';
+import { scopesForRole } from './role-scopes';
 
 export interface ApiKeyContext {
-  /** Discriminant — lets shared logic tell key auth from cookie auth. */
-  authType: 'api_key';
+  /**
+   * Discriminant. `api_key` — a `wacrm_live_…` key (scripts,
+   * integrations). `user_session` — a signed-in person's Supabase
+   * access token (the mobile app); scopes then follow their role.
+   */
+  authType: 'api_key' | 'user_session';
   /** Service-role Supabase client. RLS-bypassing; scope by accountId. */
   supabase: SupabaseClient;
   /** The account this key belongs to. */
   accountId: string;
-  /** The key row id — for audit logging and the rate-limit bucket. */
-  keyId: string;
+  /** The key row id — for audit logging. Null for user sessions. */
+  keyId: string | null;
+  /** The signed-in user (user sessions only). */
+  userId: string | null;
+  /** The user's account role (user sessions only). */
+  role: AccountRole | null;
   /** Scopes granted to this key. */
   scopes: string[];
-  /** Who minted the key (null if that user was later removed). */
+  /**
+   * Who to record as the creator of rows this request makes: the user
+   * who minted the key (null if later removed), or the signed-in user.
+   */
   createdBy: string | null;
 }
 
@@ -80,7 +93,13 @@ export async function requireApiKey(
   scope?: ApiScope
 ): Promise<ApiKeyContext> {
   const presented = extractKey(request);
-  if (!presented || !looksLikeApiKey(presented)) {
+  if (!presented) {
+    throw unauthorized();
+  }
+  if (!looksLikeApiKey(presented)) {
+    if (looksLikeJwt(presented) && userTokensAllowed()) {
+      return requireUserSession(presented, scope);
+    }
     throw unauthorized();
   }
 
@@ -110,7 +129,74 @@ export async function requireApiKey(
     supabase: supabaseAdmin(),
     accountId: row.account_id,
     keyId: row.id,
+    userId: null,
+    role: null,
     scopes: row.scopes,
     createdBy: row.created_by,
+  };
+}
+
+// ------------------------------------------------------------
+// User-session auth (mobile app)
+// ------------------------------------------------------------
+
+/** A Supabase access token is a three-part JWT. */
+export function looksLikeJwt(value: string): boolean {
+  return /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value);
+}
+
+/**
+ * On by default; set `API_ALLOW_USER_TOKENS=false` to accept API keys
+ * only (e.g. an instance with no mobile app).
+ */
+function userTokensAllowed(): boolean {
+  return (process.env.API_ALLOW_USER_TOKENS ?? 'true').toLowerCase() !== 'false';
+}
+
+/**
+ * Authenticate a person by their Supabase access token. The token is
+ * verified by Supabase Auth (signature, expiry, revoked session), then
+ * the profile fixes the account and role. Scopes come from the role,
+ * so an agent on the phone can do what an agent can do on the web.
+ */
+async function requireUserSession(
+  token: string,
+  scope?: ApiScope
+): Promise<ApiKeyContext> {
+  const admin = supabaseAdmin();
+  const { data, error } = await admin.auth.getUser(token);
+  const user = data?.user;
+  if (error || !user) {
+    throw unauthorized();
+  }
+
+  const limit = checkRateLimit(`user:${user.id}`, RATE_LIMITS.publicApi);
+  if (!limit.success) {
+    throw rateLimited(limit);
+  }
+
+  const { data: profile, error: profileErr } = await admin
+    .from('profiles')
+    .select('account_id, account_role')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (profileErr || !profile?.account_id || !isAccountRole(profile.account_role)) {
+    throw unauthorized();
+  }
+
+  const scopes = scopesForRole(profile.account_role);
+  if (scope && !hasScope(scopes, scope)) {
+    throw forbidden(`Your role can't use '${scope}'`);
+  }
+
+  return {
+    authType: 'user_session',
+    supabase: admin,
+    accountId: profile.account_id,
+    keyId: null,
+    userId: user.id,
+    role: profile.account_role,
+    scopes,
+    createdBy: user.id,
   };
 }
