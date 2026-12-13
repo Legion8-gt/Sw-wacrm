@@ -2019,6 +2019,7 @@
       "quick-replies": "빠른 답장",
       "fields": "필드 & 태그",
       "deals": "딜 & 통화",
+      "billing": "브로드캐스트 잔액",
       "inbox": "인박스",
       "members": "팀원",
       "api": "API 키"
@@ -2342,6 +2343,45 @@
       "saveFailed": "배정 설정을 저장하지 못했습니다",
       "loadFailed": "배정 설정을 불러오지 못했습니다",
       "adminOnly": "계정 관리자만 배정 설정을 변경할 수 있습니다."
+    },
+    "billing": {
+      "title": "브로드캐스트 잔액",
+      "description": "브로드캐스트 시 Meta가 부과하는 WhatsApp 메시지 요금을 위한 선불 잔액입니다. 발송마다 예상 비용을 보류하고 실제 발송된 메시지만큼 정산합니다.",
+      "balance": "현재 잔액",
+      "lowBalance": "잔액이 부족합니다. 다음 브로드캐스트 전에 충전하세요.",
+      "modeOff": "이 서버에서는 과금이 꺼져 있어 아직 브로드캐스트 요금이 차감되지 않습니다. 시작하려면 BILLING_MODE를 track 또는 prepaid로 설정하세요.",
+      "modeTrack": "브로드캐스트 요금이 이 잔액에서 차감되지만 잔액이 0 미만이어도 차단되지 않습니다.",
+      "modePrepaid": "잔액이 비용을 감당하지 못하면 브로드캐스트가 차단됩니다.",
+      "topupTitle": "충전",
+      "topupDesc": "계좌이체, 가상계좌, QRIS, 전자지갑 또는 카드로 결제하세요.",
+      "customAmount": "다른 금액",
+      "topupButton": "{amount} 충전",
+      "topupDisabled": "온라인 충전이 아직 설정되지 않았습니다(Xendit 키 필요). 서버 운영자에게 수동 충전을 요청하세요.",
+      "topupAdminOnly": "관리자만 충전할 수 있습니다.",
+      "topupFailed": "충전을 시작할 수 없습니다",
+      "amountRange": "{min}~{max}",
+      "redirecting": "결제 페이지를 여는 중…",
+      "topupDone": "결제하셨나요? 결제 게이트웨이가 확인하면 잔액이 바로 반영됩니다.",
+      "ratesTitle": "메시지당 가격",
+      "ratesDesc": "수신자 국가와 템플릿 카테고리별 템플릿 메시지 1건의 비용입니다.",
+      "country": "국가",
+      "otherCountries": "기타 국가",
+      "marketing": "마케팅",
+      "utility": "유틸리티",
+      "authentication": "인증",
+      "service": "서비스",
+      "historyTitle": "내역",
+      "noHistory": "아직 잔액 활동이 없습니다.",
+      "kind_topup": "충전",
+      "kind_hold": "발송 중(보류)",
+      "kind_broadcast": "브로드캐스트",
+      "kind_refund": "환불",
+      "kind_adjustment": "조정",
+      "messages": "메시지 {count}건",
+      "pendingTopup": "결제 대기 중",
+      "payNow": "결제",
+      "loadFailed": "잔액을 불러올 수 없습니다.",
+      "retry": "다시 시도"
     }
   },
   "SignupPage": {
@@ -3006,7 +3046,8 @@
       "recipientsRequired": "`recipients`(권장) 또는 `phone_numbers`를 제공하세요 — 비어 있지 않은 배열이어야 합니다",
       "templateNameRequired": "템플릿 이름은 필수입니다",
       "templateMalformed": "로컬 템플릿 데이터가 손상되었습니다 — 브로드캐스트 전에 설정에서 \"Meta에서 동기화\"를 실행해 복구하세요.",
-      "invalidPhoneFormat": "전화번호 형식이 올바르지 않습니다"
+      "invalidPhoneFormat": "전화번호 형식이 올바르지 않습니다",
+      "insufficientBalance": "이번 발송에 필요한 브로드캐스트 잔액이 부족합니다. 설정 → 브로드캐스트 잔액에서 충전하세요."
     },
     "whatsappConfig": {
       "fetchFailed": "설정을 가져오지 못했습니다",

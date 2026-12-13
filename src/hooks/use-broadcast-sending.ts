@@ -493,6 +493,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 recipients: apiRecipients,
+                broadcast_id: broadcast.id,
                 template_name: payload.template.name,
                 template_language: payload.template.language ?? 'en_US',
               }),

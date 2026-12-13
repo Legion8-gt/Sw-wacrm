@@ -2019,6 +2019,7 @@
       "quick-replies": "Quick replies",
       "fields": "Fields & tags",
       "deals": "Deals & currency",
+      "billing": "Broadcast balance",
       "inbox": "Inbox",
       "members": "Team members",
       "api": "API keys"
@@ -2342,6 +2343,45 @@
       "saveFailed": "Couldn't save routing",
       "loadFailed": "Couldn't load routing settings",
       "adminOnly": "Only account admins can change routing."
+    },
+    "billing": {
+      "title": "Broadcast balance",
+      "description": "Prepaid balance for the WhatsApp message fees Meta charges on broadcasts. Each send holds its estimated cost and settles to the messages actually sent.",
+      "balance": "Current balance",
+      "lowBalance": "Balance is low — top up before your next broadcast.",
+      "modeOff": "Billing is off on this server, so broadcasts are not charged yet. Set BILLING_MODE to track or prepaid to start.",
+      "modeTrack": "Broadcasts are charged to this balance but never blocked, even below zero.",
+      "modePrepaid": "A broadcast is blocked when the balance can’t cover its cost.",
+      "topupTitle": "Top up",
+      "topupDesc": "Pay by bank transfer, virtual account, QRIS, e-wallet or card.",
+      "customAmount": "Other amount",
+      "topupButton": "Top up {amount}",
+      "topupDisabled": "Online top-up isn’t set up yet (needs a Xendit key). Ask the server operator to add balance manually.",
+      "topupAdminOnly": "Only admins can top up.",
+      "topupFailed": "Couldn’t start the top-up",
+      "amountRange": "Between {min} and {max}",
+      "redirecting": "Opening the payment page…",
+      "topupDone": "Payment received? The balance updates as soon as the payment gateway confirms it.",
+      "ratesTitle": "Price per message",
+      "ratesDesc": "What one template message costs, by recipient country and template category.",
+      "country": "Country",
+      "otherCountries": "Other countries",
+      "marketing": "Marketing",
+      "utility": "Utility",
+      "authentication": "Authentication",
+      "service": "Service",
+      "historyTitle": "History",
+      "noHistory": "No balance activity yet.",
+      "kind_topup": "Top-up",
+      "kind_hold": "Sending (held)",
+      "kind_broadcast": "Broadcast",
+      "kind_refund": "Refund",
+      "kind_adjustment": "Adjustment",
+      "messages": "{count} messages",
+      "pendingTopup": "Waiting for payment",
+      "payNow": "Pay",
+      "loadFailed": "Couldn’t load the balance.",
+      "retry": "Retry"
     }
   },
   "SignupPage": {
@@ -3006,7 +3046,8 @@
       "recipientsRequired": "Provide either `recipients` (preferred) or `phone_numbers` — must be a non-empty array",
       "templateNameRequired": "template_name is required",
       "templateMalformed": "Template row is malformed locally — run \"Sync from Meta\" in Settings to repair it before broadcasting.",
-      "invalidPhoneFormat": "Invalid phone number format"
+      "invalidPhoneFormat": "Invalid phone number format",
+      "insufficientBalance": "Broadcast balance is too low for this send. Top up in Settings → Broadcast balance."
     },
     "whatsappConfig": {
       "fetchFailed": "Failed to fetch configuration",
