@@ -2096,6 +2096,10 @@
         "dark": "dark"
       },
       "themes": {
+        "orange": {
+          "name": "Orange",
+          "tagline": "Soft orange — warm, low-glare and easy on the eyes for long shifts."
+        },
         "violet": {
           "name": "Violet",
           "tagline": "The default — confident, slightly playful."

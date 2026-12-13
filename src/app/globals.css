@@ -229,6 +229,81 @@ html[data-theme="rose"] {
   --sidebar-ring: oklch(0.645 0.22 16);
 }
 
+/* ---- ORANGE: soft, low-glare default ----
+ * The accent is a muted orange (moderate chroma, so buttons and
+ * highlights don't buzz), and the theme also warms the neutral
+ * surfaces: cream instead of stark white in light mode, warm charcoal
+ * instead of blue-black in dark mode, and off-white / soft-brown text
+ * so contrast stays readable (WCAG AA) without the hard glare of pure
+ * black-on-white. Scoped to this theme so the other accents keep the
+ * original neutrals. */
+
+html[data-theme="orange"] {
+  --primary: oklch(0.7 0.14 52);
+  --primary-foreground: oklch(0.2 0.04 45);
+  --primary-hover: oklch(0.74 0.13 52);
+  --primary-soft: oklch(0.7 0.14 52 / 0.12);
+  --primary-soft-2: oklch(0.7 0.14 52 / 0.22);
+  --ring: oklch(0.7 0.14 52);
+  --chart-1: oklch(0.7 0.14 52);
+  --chart-2: oklch(0.72 0.1 85);
+  --sidebar-primary: oklch(0.7 0.14 52);
+  --sidebar-primary-foreground: oklch(0.2 0.04 45);
+  --sidebar-ring: oklch(0.7 0.14 52);
+}
+
+html[data-theme="orange"],
+html[data-theme="orange"][data-mode="dark"] {
+  --background: oklch(0.185 0.012 55);
+  --foreground: oklch(0.93 0.012 75);
+  --card: oklch(0.22 0.013 55);
+  --card-2: oklch(0.245 0.014 55);
+  --card-foreground: oklch(0.93 0.012 75);
+  --popover: oklch(0.22 0.013 55);
+  --popover-foreground: oklch(0.93 0.012 75);
+  --secondary: oklch(0.26 0.014 55);
+  --secondary-foreground: oklch(0.93 0.012 75);
+  --muted: oklch(0.26 0.014 55);
+  --muted-foreground: oklch(0.72 0.02 65);
+  --accent: oklch(0.26 0.014 55);
+  --accent-foreground: oklch(0.93 0.012 75);
+  --border: oklch(0.31 0.015 55);
+  --input: oklch(0.31 0.015 55);
+  --sidebar: oklch(0.2 0.012 55);
+  --sidebar-foreground: oklch(0.93 0.012 75);
+  --sidebar-accent: oklch(0.26 0.014 55);
+  --sidebar-accent-foreground: oklch(0.93 0.012 75);
+  --sidebar-border: oklch(0.31 0.015 55);
+}
+
+html[data-theme="orange"][data-mode="light"] {
+  --primary: oklch(0.68 0.14 50);
+  --primary-hover: oklch(0.64 0.14 50);
+  --ring: oklch(0.68 0.14 50);
+  --sidebar-primary: oklch(0.68 0.14 50);
+  --sidebar-ring: oklch(0.68 0.14 50);
+  --background: oklch(0.965 0.012 80);
+  --foreground: oklch(0.29 0.025 50);
+  --card: oklch(0.985 0.008 80);
+  --card-2: oklch(0.955 0.013 78);
+  --card-foreground: oklch(0.29 0.025 50);
+  --popover: oklch(0.985 0.008 80);
+  --popover-foreground: oklch(0.29 0.025 50);
+  --secondary: oklch(0.935 0.016 75);
+  --secondary-foreground: oklch(0.32 0.025 50);
+  --muted: oklch(0.935 0.016 75);
+  --muted-foreground: oklch(0.5 0.025 55);
+  --accent: oklch(0.93 0.02 70);
+  --accent-foreground: oklch(0.32 0.025 50);
+  --border: oklch(0.89 0.018 72);
+  --input: oklch(0.89 0.018 72);
+  --sidebar: oklch(0.945 0.016 76);
+  --sidebar-foreground: oklch(0.29 0.025 50);
+  --sidebar-accent: oklch(0.915 0.022 70);
+  --sidebar-accent-foreground: oklch(0.32 0.025 50);
+  --sidebar-border: oklch(0.89 0.018 72);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

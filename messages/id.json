@@ -2096,6 +2096,10 @@
         "dark": "gelap"
       },
       "themes": {
+        "orange": {
+          "name": "Oranye",
+          "tagline": "Oranye lembut — hangat, tidak silau, dan nyaman di mata untuk kerja seharian."
+        },
         "violet": {
           "name": "Ungu",
           "tagline": "Bawaan — percaya diri, sedikit playful."
