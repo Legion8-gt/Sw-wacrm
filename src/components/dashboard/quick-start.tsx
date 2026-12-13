@@ -27,7 +27,6 @@ export function QuickStart({ setup, compact = false }: { setup: OverviewSetup; c
 
   useEffect(() => {
     if (!accountId) return
-    setDismissed(localStorage.getItem(dismissKey(accountId)) === '1')
     const db = createClient()
     let cancelled = false
     Promise.all([
@@ -36,6 +35,9 @@ export function QuickStart({ setup, compact = false }: { setup: OverviewSetup; c
       db.from('tracking_links').select('id', { count: 'exact', head: true }).eq('account_id', accountId),
     ]).then(([ai, acct, links]) => {
       if (cancelled) return
+      // Read the per-account "hidden" flag together with the facts so
+      // the card never flashes before we know whether to show it.
+      setDismissed(localStorage.getItem(dismissKey(accountId)) === '1')
       setExtra({
         aiAutoReply: !!(ai.data?.is_active && ai.data?.auto_reply_enabled),
         routingOn: !!acct.data?.routing_strategy && acct.data.routing_strategy !== 'manual',
