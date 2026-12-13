@@ -19,6 +19,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { SettingsPanelHead } from "./settings-panel-head";
+import { RoutingSettings } from "./routing-settings";
 
 export function InboxSettings() {
   const { accountId, canEditSettings, profileLoading } = useAuth();
@@ -124,6 +125,7 @@ export function InboxSettings() {
           )}
         </CardContent>
       </Card>
+      <RoutingSettings />
     </section>
   );
 }

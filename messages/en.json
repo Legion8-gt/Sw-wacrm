@@ -41,7 +41,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "reports": "Reports"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -58,7 +59,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "reports": "Reports"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -2303,6 +2305,39 @@
       "textPlaceholder": "The message text to insert",
       "cancel": "Cancel",
       "save": "Save"
+    },
+    "routing": {
+      "title": "Auto-routing to agents",
+      "description": "When a chat needs a person (the AI hands off, reaches its reply limit, or is turned off), assign it to a teammate automatically instead of leaving it in the queue.",
+      "strategyLabel": "How chats are shared out",
+      "strategies": {
+        "manual": {
+          "name": "Off",
+          "desc": "Chats wait in the shared queue until someone picks them up."
+        },
+        "round_robin": {
+          "name": "Take turns",
+          "desc": "Each new chat goes to the next teammate in line."
+        },
+        "least_busy": {
+          "name": "Least busy",
+          "desc": "Each new chat goes to whoever has the fewest open chats."
+        }
+      },
+      "onlineOnly": "Only online teammates",
+      "onlineOnlyDesc": "Skip anyone who is away or offline. If nobody is online, the chat waits in the queue.",
+      "maxOpen": "Max open chats per teammate",
+      "maxOpenPlaceholder": "No limit",
+      "maxOpenHint": "Teammates at this limit are skipped. Leave empty for no limit.",
+      "maxOpenInvalid": "Enter a whole number from 1 to 1000, or leave empty.",
+      "members": "Who gets chats ({count})",
+      "membersDesc": "Untick anyone who shouldn't receive chats automatically.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saveSuccess": "Routing updated",
+      "saveFailed": "Couldn't save routing",
+      "loadFailed": "Couldn't load routing settings",
+      "adminOnly": "Only account admins can change routing."
     }
   },
   "SignupPage": {
@@ -3035,6 +3070,154 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    }
+  },
+  "Reports": {
+    "title": "Reports & insights",
+    "description": "Team performance and where your leads come from, recorded automatically.",
+    "rangeLabel": "Report period",
+    "range": {
+      "7": "7 days",
+      "30": "30 days",
+      "90": "90 days"
+    },
+    "loadFailed": "Couldn't load the reports.",
+    "retry": "Retry",
+    "summary": {
+      "leads": "New leads",
+      "aiConversations": "Chats the AI answered",
+      "aiReplies": "{count, plural, =1 {# AI reply} other {# AI replies}}",
+      "aiResolved": "Handled by AI alone",
+      "handoffs": "{count, plural, =1 {# handoff to a person} other {# handoffs to a person}}",
+      "closed": "Chats closed by agents"
+    },
+    "insights": {
+      "title": "Insights",
+      "description": "What stands out in this period, and what to do about it.",
+      "noData": {
+        "text": "Not enough activity yet to spot patterns.",
+        "action": "Share a tracking link and turn on auto-routing. Insights appear as chats come in."
+      },
+      "topChannel": {
+        "text": "{channel} brings in {pct}% of your leads ({leads}).",
+        "action": "Keep investing here, and check below whether these leads actually buy."
+      },
+      "bestConverting": {
+        "text": "{channel} leads convert best: {pct}% become won deals.",
+        "action": "Consider moving budget toward this source."
+      },
+      "clicksNoLeads": {
+        "text": "“{name}” got {clicks} clicks but no chats.",
+        "action": "Check the WhatsApp number and the prefilled message on this link."
+      },
+      "aiDeflection": {
+        "text": "The AI fully handled {pct}% of the chats it answered ({count}).",
+        "action": "Add the questions it handles well to your knowledge base to keep this up."
+      },
+      "highHandoff": {
+        "text": "The AI hands off {pct}% of its chats to a person.",
+        "action": "Review handoff notes and add the missing answers to the knowledge base."
+      },
+      "slowPickup": {
+        "text": "{name} takes about {minutes} min to pick up a chat, versus {team} min for the team.",
+        "action": "Check their workload or availability hours."
+      },
+      "topCloser": {
+        "text": "{name} closed the most chats ({closed}).",
+        "action": "Share what works for them with the team."
+      },
+      "overloaded": {
+        "text": "{name} has {open} open chats, well above the team average.",
+        "action": "Switch routing to “Least busy” or set a per-agent limit."
+      }
+    },
+    "agents": {
+      "title": "Agent performance",
+      "description": "Recorded automatically from assignments, replies and closed chats.",
+      "export": "Export CSV",
+      "empty": "No team members yet.",
+      "autoShort": "({count} auto)",
+      "columns": {
+        "member": "Agent",
+        "assigned": "Assigned",
+        "autoRouted": "Auto-assigned",
+        "closed": "Closed",
+        "replies": "Replies",
+        "openNow": "Open now",
+        "pickup": "Pickup time",
+        "resolution": "Time to close",
+        "pickupMinutes": "Pickup time (min)",
+        "resolutionMinutes": "Time to close (min)",
+        "dealsWon": "Deals won",
+        "revenue": "Revenue"
+      }
+    },
+    "sources": {
+      "title": "Lead sources",
+      "description": "First-touch source of each new contact: tracking links, Click-to-WhatsApp ads, or direct.",
+      "empty": "No new leads in this period.",
+      "campaignsTitle": "Top campaigns",
+      "columns": {
+        "channel": "Source",
+        "campaign": "Campaign",
+        "clicks": "Clicks",
+        "leads": "Leads",
+        "dealsWon": "Won",
+        "conversion": "Conversion",
+        "revenue": "Revenue"
+      }
+    },
+    "links": {
+      "title": "Tracking links",
+      "description": "Put these in your bio, posts, ads or QR codes. Each opens WhatsApp and tags the chat with its source.",
+      "new": "New link",
+      "empty": "No tracking links yet.",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy the link",
+      "archive": "Archive link",
+      "archiveFailed": "Couldn't archive the link",
+      "created": "Tracking link created",
+      "createFailed": "Couldn't create the link",
+      "dialogTitle": "New tracking link",
+      "dialogDescription": "Customers who tap it land in WhatsApp with your message ready to send.",
+      "defaultMessage": "Hi, I'd like to know more.",
+      "cancel": "Cancel",
+      "create": "Create link",
+      "fields": {
+        "name": "Name",
+        "namePlaceholder": "e.g. Instagram bio",
+        "channel": "Source",
+        "campaign": "Campaign (optional)",
+        "campaignPlaceholder": "e.g. december-promo",
+        "phone": "Your WhatsApp number",
+        "phoneHint": "The business number customers will message. A leading 0 is read as +62.",
+        "message": "Prefilled message",
+        "messageHint": "A short code like (ref:AB12CD) is added so the chat can be traced back to this link."
+      },
+      "columns": {
+        "name": "Link",
+        "channel": "Source",
+        "clicks": "Clicks",
+        "leads": "Leads",
+        "dealsWon": "Won"
+      }
+    },
+    "channels": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "x": "X (Twitter)",
+      "linkedin": "LinkedIn",
+      "google_ads": "Google Ads",
+      "meta_ads": "Meta Ads (Click-to-WhatsApp)",
+      "tiktok_ads": "TikTok Ads",
+      "website": "Website",
+      "email": "Email",
+      "offline": "Offline / QR",
+      "other": "Other",
+      "direct": "Direct / unknown"
     }
   }
 }

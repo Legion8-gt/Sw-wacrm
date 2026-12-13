@@ -27,6 +27,8 @@ import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
+import { captureAcquisition } from '@/lib/attribution/tracking'
+import { autoRouteIfNeeded } from '@/lib/routing/auto-route'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import {
   applyBroadcastRecipientStatus,
@@ -828,6 +830,16 @@ async function processMessage(
   // SQL — see the helper for why that matters.
   await reopenClosedConversation(supabaseAdmin(), conversation)
 
+  // First-touch lead source (tracking-link ref code or Click-to-WhatsApp
+  // referral). No-op once the contact has a channel. Never throws.
+  await captureAcquisition(supabaseAdmin(), {
+    accountId,
+    contactId: contactRecord.id,
+    text: contentText ?? message.text?.body ?? null,
+    referral: message.referral,
+    receivedAt,
+  })
+
   // If this contact was a recent broadcast recipient, flag the reply
   // so the broadcast's `replied_count` advances (via the aggregate
   // trigger installed in migration 003).
@@ -966,6 +978,17 @@ async function processMessage(
       // Lets the bot show "typing…" (and mark the message read) while
       // the reply is generated.
       inboundMessageId: message.id,
+    })
+  }
+
+  // Auto-routing. After the AI has had its turn, a thread with no owner
+  // that the AI won't keep answering (handed off, hit its cap, or AI is
+  // off) goes to a teammate per the account's routing setting. Skipped
+  // while a flow is driving the thread. Never throws.
+  if (!contentConsumed) {
+    await autoRouteIfNeeded(supabaseAdmin(), {
+      accountId,
+      conversationId: conversation.id,
     })
   }
 
