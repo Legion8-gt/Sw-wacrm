@@ -165,20 +165,66 @@ export function normalizeAttributionReport(raw: unknown): AttributionReport {
   };
 }
 
+export interface TrendPoint {
+  /** Local calendar day, YYYY-MM-DD. */
+  day: string;
+  leads: number;
+  aiReplies: number;
+  handoffs: number;
+  closed: number;
+}
+
+export function normalizeTrend(raw: unknown): TrendPoint[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((r: Record<string, unknown>) => ({
+    day: String(r.day ?? ''),
+    leads: num(r.leads),
+    aiReplies: num(r.aiReplies),
+    handoffs: num(r.handoffs),
+    closed: num(r.closed),
+  }));
+}
+
+/** Sum a trend metric over the first and second half of the window. */
+export function trendChange(
+  trend: TrendPoint[],
+  key: Exclude<keyof TrendPoint, 'day'>
+): number | null {
+  if (trend.length < 2) return null;
+  const mid = Math.floor(trend.length / 2);
+  const before = trend.slice(0, mid).reduce((s, p) => s + p[key], 0);
+  const after = trend.slice(trend.length - mid).reduce((s, p) => s + p[key], 0);
+  if (before === 0) return after > 0 ? null : 0;
+  return Math.round(((after - before) / before) * 100);
+}
+
+function browserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
 export async function loadReports(
   db: SupabaseClient,
   days: ReportRange
-): Promise<{ agents: AgentReport; attribution: AttributionReport }> {
+): Promise<{ agents: AgentReport; attribution: AttributionReport; trend: TrendPoint[] }> {
   const { from, to } = reportWindow(days);
-  const [agents, attribution] = await Promise.all([
+  const [agents, attribution, trend] = await Promise.all([
     db.rpc('agent_performance_report', { p_from: from, p_to: to }),
     db.rpc('attribution_report', { p_from: from, p_to: to }),
+    db.rpc('report_daily_trend', { p_from: from, p_to: to, p_tz: browserTimeZone() }),
   ]);
   if (agents.error) throw agents.error;
   if (attribution.error) throw attribution.error;
+  // The trend chart is extra: an older database without migration 074
+  // still gets the rest of the page.
+  if (trend.error) console.warn('[reports] trend unavailable:', trend.error.message);
   return {
     agents: normalizeAgentReport(agents.data),
     attribution: normalizeAttributionReport(attribution.data),
+    trend: trend.error ? [] : normalizeTrend(trend.data),
   };
 }
 

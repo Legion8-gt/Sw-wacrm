@@ -28,7 +28,7 @@ import { MessageVolumeCard } from '@/components/dashboard/message-volume-card'
 import { OverviewHeader } from '@/components/dashboard/overview-header'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
 import { ReplyQueueCard } from '@/components/dashboard/reply-queue-card'
-import { SetupChecklist } from '@/components/dashboard/setup-checklist'
+import { QuickStart } from '@/components/dashboard/quick-start'
 import { TeamCard } from '@/components/dashboard/team-card'
 
 const POLL_MS = 60_000
@@ -152,9 +152,10 @@ function DashboardPageInner() {
       />
 
       {data && needsSetup(data.setup) ? (
-        <SetupChecklist setup={data.setup} />
+        <QuickStart setup={data.setup} />
       ) : (
         <>
+          {data && <QuickStart setup={data.setup} compact />}
           <AttentionRow data={data} now={now} onlineCount={onlineCount} />
           <KpiRow data={data} currency={defaultCurrency} />
 

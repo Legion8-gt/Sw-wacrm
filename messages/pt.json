@@ -328,6 +328,46 @@
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
       }
+    },
+    "quickStart": {
+      "title": "Início rápido",
+      "description": "{done} de {total} concluídos — termine e a IA responde primeiro e depois passa a conversa para a pessoa certa.",
+      "hide": "Ocultar início rápido",
+      "doneLabel": "(feito)",
+      "todoLabel": "(a fazer)",
+      "askAdmin": "Peça a um administrador para fazer isto.",
+      "steps": {
+        "whatsapp": {
+          "title": "Conecte o WhatsApp",
+          "description": "Vincule o número que seus clientes usam.",
+          "action": "Conectar"
+        },
+        "ai": {
+          "title": "Ative o agente de IA",
+          "description": "Adicione sua chave de IA e ligue a resposta automática para cada conversa ter uma primeira resposta imediata.",
+          "action": "Configurar IA"
+        },
+        "teammate": {
+          "title": "Convide sua equipe",
+          "description": "Adicione os atendentes que vão assumir as conversas da IA.",
+          "action": "Convidar"
+        },
+        "routing": {
+          "title": "Distribua conversas automaticamente",
+          "description": "Escolha \"Revezamento\" ou \"Menos ocupado\" para as conversas chegarem direto a alguém.",
+          "action": "Ativar"
+        },
+        "template": {
+          "title": "Aprove um modelo",
+          "description": "Necessário para disparos e para escrever após 24 horas.",
+          "action": "Criar modelo"
+        },
+        "trackingLink": {
+          "title": "Crie um link rastreável",
+          "description": "Coloque na bio ou nos anúncios para ver qual canal traz clientes.",
+          "action": "Criar link"
+        }
+      }
     }
   },
   "Inbox": {
@@ -1387,6 +1427,69 @@
         "when": "quando {subject}",
         "noUrl": "sem URL"
       }
+    },
+    "summary": {
+      "panelTitle": "Resumo do fluxo",
+      "panelHint": "É assim que esta automação funciona, em palavras simples. Altere os passos abaixo e o resumo se atualiza.",
+      "show": "Mostrar resumo",
+      "hide": "Ocultar",
+      "whenLabel": "Gatilho",
+      "thenLabel": "Depois",
+      "missing": "(não definido)",
+      "when": {
+        "new_message_received": "Quando chega uma mensagem",
+        "first_inbound_message": "Quando um contato envia a primeira mensagem",
+        "keywordContains": "Quando uma mensagem contém {keywords}",
+        "keywordExact": "Quando uma mensagem é exatamente {keywords}",
+        "keywordWord": "Quando uma mensagem tem a palavra {keywords}",
+        "interactive_reply": "Quando o cliente toca no botão/lista {ids}",
+        "new_contact_created": "Quando um novo contato é criado",
+        "conversation_assigned": "Quando uma conversa é atribuída a um agente",
+        "tag_added": "Quando a etiqueta {tag} é adicionada",
+        "time_based": "Na programação {schedule}",
+        "unknown": "Quando {type}"
+      },
+      "steps": {
+        "send_message": "Enviar mensagem “{text}”",
+        "send_buttons": "Enviar botões “{text}”",
+        "send_list": "Enviar lista “{text}”",
+        "waitForReply": "{step} e aguardar resposta",
+        "send_template": "Enviar modelo {name}",
+        "add_tag": "Adicionar etiqueta {tag}",
+        "remove_tag": "Remover etiqueta {tag}",
+        "assignSpecific": "Atribuir a {agent}",
+        "assignRoundRobin": "Distribuir entre agentes em rodízio",
+        "update_contact_field": "Definir {field} como “{value}”",
+        "create_deal": "Criar negócio “{title}”",
+        "wait": {
+          "minutes": "Aguardar {amount} min",
+          "hours": "Aguardar {amount} h",
+          "days": "Aguardar {amount} d"
+        },
+        "waitMissing": "Aguardar (duração não definida)",
+        "send_webhook": "Enviar dados para {host}",
+        "close_conversation": "Encerrar a conversa",
+        "unknown": "Passo {type}"
+      },
+      "condition": {
+        "time": "Verificar: é entre {range}?",
+        "tag": "Verificar: o contato tem a etiqueta {tag}?",
+        "field": "Verificar: {field} = “{value}”?",
+        "message": "Verificar: a mensagem contém “{value}”?",
+        "unknown": "Verificar uma condição (não definida)"
+      },
+      "branch": {
+        "yes": "Se sim",
+        "no": "Se não",
+        "empty": "não fazer nada"
+      },
+      "oneLine": {
+        "base": "{when}, depois {steps}",
+        "joiner": ", depois ",
+        "more": "{sentence} (+{count} a mais)",
+        "noSteps": "{when}, ainda sem passos"
+      },
+      "noSteps": "Ainda não há passos. Adicione o primeiro abaixo."
     }
   },
   "Flows": {
@@ -3134,7 +3237,8 @@
       "aiReplies": "{count, plural, =1 {# resposta da IA} other {# respostas da IA}}",
       "aiResolved": "Resolvidas só pela IA",
       "handoffs": "{count, plural, =1 {# transferência para uma pessoa} other {# transferências para uma pessoa}}",
-      "closed": "Conversas encerradas por atendentes"
+      "closed": "Conversas encerradas por atendentes",
+      "changeHint": "Segunda metade do período comparada à primeira"
     },
     "insights": {
       "title": "Insights",
@@ -3174,7 +3278,8 @@
       "overloaded": {
         "text": "{name} tem {open} conversas abertas, bem acima da média.",
         "action": "Mude para “Menos ocupado” ou defina um limite por atendente."
-      }
+      },
+      "open": "Abrir"
     },
     "agents": {
       "title": "Desempenho dos atendentes",
@@ -3263,6 +3368,23 @@
       "offline": "Offline / QR",
       "other": "Outro",
       "direct": "Direto / desconhecido"
+    },
+    "trend": {
+      "title": "Dia a dia",
+      "description": "Novos leads, conversas que a IA passou para a equipe e conversas que a equipe encerrou.",
+      "leads": "Novos leads",
+      "handoffs": "Passadas à equipe",
+      "closed": "Encerradas",
+      "empty": "Ainda não há atividade neste período. O gráfico é preenchido conforme as conversas chegam."
+    },
+    "team": {
+      "title": "Carga da equipe",
+      "description": "Conversas que cada pessoa encerrou no período e quantas estão abertas agora.",
+      "closedCount": "{count} encerradas",
+      "openCount": "{count} abertas",
+      "legendClosed": "Encerradas no período",
+      "legendOpen": "Abertas agora",
+      "empty": "Ainda não há conversas atribuídas à equipe."
     }
   }
 }
