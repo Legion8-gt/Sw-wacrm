@@ -16,6 +16,13 @@ import {
   RATE_LIMITS,
 } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import {
+  InsufficientBalanceError,
+  finishBroadcastCharge,
+  startBroadcastCharge,
+  type BroadcastCharge,
+} from '@/lib/billing/wallet'
+import { rateCategory } from '@/lib/billing/rates'
 
 const t = getT('Api')
 
@@ -92,6 +99,7 @@ export async function POST(request: Request) {
       template_name,
       template_language,
       template_params,
+      broadcast_id,
     } = body
 
     // Normalize to a list of {phone, params} regardless of shape.
@@ -163,6 +171,41 @@ export async function POST(request: Request) {
     }
     const templateRow = resolvedTemplate.row
 
+    // Broadcast wallet (BILLING_MODE): hold the estimated Meta cost of
+    // this batch before anything is sent, settle to the real number of
+    // sent messages afterwards. No-op when billing is off.
+    let charge: BroadcastCharge | null = null
+    try {
+      charge = await startBroadcastCharge({
+        accountId,
+        userId,
+        phones: recipients
+          .map((r) => sanitizePhoneForMeta(r.phone))
+          .filter((p) => isValidE164(p)),
+        category: rateCategory(templateRow?.category),
+        refType: 'broadcast_batch',
+        refId:
+          typeof broadcast_id === 'string' && broadcast_id
+            ? broadcast_id
+            : `${template_name}:${Date.now()}`,
+      })
+    } catch (err) {
+      if (err instanceof InsufficientBalanceError) {
+        return NextResponse.json(
+          {
+            error: t('broadcast.insufficientBalance'),
+            code: 'insufficient_balance',
+            required: err.required,
+            balance: err.balance,
+            currency: err.currency,
+          },
+          { status: 402 }
+        )
+      }
+      throw err
+    }
+    const sentPhones: string[] = []
+
     const results: BroadcastResult[] = []
     let sentCount = 0
     let failedCount = 0
@@ -221,6 +264,7 @@ export async function POST(request: Request) {
           whatsapp_message_id: sentMessageId,
         })
         sentCount++
+        sentPhones.push(sanitized)
       } else {
         console.error(
           `Failed to send broadcast to ${recipient.phone}:`,
@@ -234,6 +278,8 @@ export async function POST(request: Request) {
         failedCount++
       }
     }
+
+    await finishBroadcastCharge(charge, sentPhones)
 
     return NextResponse.json({
       success: true,

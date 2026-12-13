@@ -2019,6 +2019,7 @@
       "quick-replies": "Balasan cepat",
       "fields": "Kolom & tag",
       "deals": "Deal & mata uang",
+      "billing": "Saldo broadcast",
       "inbox": "Inbox",
       "members": "Anggota tim",
       "api": "API key"
@@ -2342,6 +2343,45 @@
       "saveFailed": "Tidak bisa menyimpan pembagian chat",
       "loadFailed": "Tidak bisa memuat pengaturan pembagian chat",
       "adminOnly": "Hanya admin akun yang bisa mengubah pembagian chat."
+    },
+    "billing": {
+      "title": "Saldo broadcast",
+      "description": "Saldo prabayar untuk biaya pesan WhatsApp yang ditagih Meta saat broadcast. Setiap pengiriman menahan perkiraan biayanya, lalu dipotong sesuai pesan yang benar-benar terkirim.",
+      "balance": "Saldo saat ini",
+      "lowBalance": "Saldo menipis — isi saldo sebelum broadcast berikutnya.",
+      "modeOff": "Penagihan belum aktif di server ini, jadi broadcast belum dipotong saldo. Atur BILLING_MODE ke track atau prepaid untuk memulai.",
+      "modeTrack": "Broadcast dipotong dari saldo ini tetapi tidak pernah diblokir, meski saldo minus.",
+      "modePrepaid": "Broadcast diblokir jika saldo tidak cukup untuk biayanya.",
+      "topupTitle": "Isi saldo",
+      "topupDesc": "Bayar lewat transfer bank, virtual account, QRIS, e-wallet, atau kartu.",
+      "customAmount": "Nominal lain",
+      "topupButton": "Isi saldo {amount}",
+      "topupDisabled": "Isi saldo online belum disiapkan (butuh key Xendit). Minta pengelola server menambah saldo secara manual.",
+      "topupAdminOnly": "Hanya admin yang bisa mengisi saldo.",
+      "topupFailed": "Tidak bisa memulai isi saldo",
+      "amountRange": "Antara {min} dan {max}",
+      "redirecting": "Membuka halaman pembayaran…",
+      "topupDone": "Sudah bayar? Saldo bertambah begitu payment gateway mengonfirmasi pembayaran.",
+      "ratesTitle": "Harga per pesan",
+      "ratesDesc": "Biaya satu pesan template, menurut negara penerima dan kategori template.",
+      "country": "Negara",
+      "otherCountries": "Negara lain",
+      "marketing": "Marketing",
+      "utility": "Utilitas",
+      "authentication": "Autentikasi",
+      "service": "Layanan",
+      "historyTitle": "Riwayat",
+      "noHistory": "Belum ada aktivitas saldo.",
+      "kind_topup": "Isi saldo",
+      "kind_hold": "Sedang dikirim (ditahan)",
+      "kind_broadcast": "Broadcast",
+      "kind_refund": "Pengembalian",
+      "kind_adjustment": "Penyesuaian",
+      "messages": "{count} pesan",
+      "pendingTopup": "Menunggu pembayaran",
+      "payNow": "Bayar",
+      "loadFailed": "Tidak bisa memuat saldo.",
+      "retry": "Coba lagi"
     }
   },
   "SignupPage": {
@@ -3006,7 +3046,8 @@
       "recipientsRequired": "Berikan `recipients` (disarankan) atau `phone_numbers` — harus berupa array yang tidak kosong",
       "templateNameRequired": "template_name wajib diisi",
       "templateMalformed": "Data template lokal rusak — jalankan \"Sinkron dari Meta\" di Pengaturan untuk memperbaikinya sebelum broadcast.",
-      "invalidPhoneFormat": "Format nomor telepon tidak valid"
+      "invalidPhoneFormat": "Format nomor telepon tidak valid",
+      "insufficientBalance": "Saldo broadcast tidak cukup untuk pengiriman ini. Isi saldo di Pengaturan → Saldo broadcast."
     },
     "whatsappConfig": {
       "fetchFailed": "Gagal mengambil konfigurasi",

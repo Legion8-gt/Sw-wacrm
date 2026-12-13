@@ -2019,6 +2019,7 @@
       "quick-replies": "Respuestas rápidas",
       "fields": "Campos y etiquetas",
       "deals": "Negocios y moneda",
+      "billing": "Saldo de difusión",
       "inbox": "Bandeja de entrada",
       "members": "Miembros del equipo",
       "api": "Claves de API"
@@ -2342,6 +2343,45 @@
       "saveFailed": "No se pudo guardar la asignación",
       "loadFailed": "No se pudo cargar la asignación",
       "adminOnly": "Solo los administradores pueden cambiar la asignación."
+    },
+    "billing": {
+      "title": "Saldo de difusión",
+      "description": "Saldo prepago para las tarifas de mensajes de WhatsApp que Meta cobra en las difusiones. Cada envío retiene su costo estimado y se ajusta a los mensajes realmente enviados.",
+      "balance": "Saldo actual",
+      "lowBalance": "Saldo bajo: recarga antes de tu próxima difusión.",
+      "modeOff": "La facturación está desactivada en este servidor, así que las difusiones aún no se cobran. Configura BILLING_MODE en track o prepaid para empezar.",
+      "modeTrack": "Las difusiones se cobran a este saldo pero nunca se bloquean, aunque quede en negativo.",
+      "modePrepaid": "Una difusión se bloquea cuando el saldo no cubre su costo.",
+      "topupTitle": "Recargar",
+      "topupDesc": "Paga con transferencia, cuenta virtual, QRIS, billetera digital o tarjeta.",
+      "customAmount": "Otro monto",
+      "topupButton": "Recargar {amount}",
+      "topupDisabled": "La recarga en línea aún no está configurada (requiere una clave de Xendit). Pide al operador del servidor que agregue saldo manualmente.",
+      "topupAdminOnly": "Solo los administradores pueden recargar.",
+      "topupFailed": "No se pudo iniciar la recarga",
+      "amountRange": "Entre {min} y {max}",
+      "redirecting": "Abriendo la página de pago…",
+      "topupDone": "¿Ya pagaste? El saldo se actualiza en cuanto la pasarela confirma el pago.",
+      "ratesTitle": "Precio por mensaje",
+      "ratesDesc": "Lo que cuesta un mensaje de plantilla, según el país del destinatario y la categoría.",
+      "country": "País",
+      "otherCountries": "Otros países",
+      "marketing": "Marketing",
+      "utility": "Utilidad",
+      "authentication": "Autenticación",
+      "service": "Servicio",
+      "historyTitle": "Historial",
+      "noHistory": "Aún no hay movimientos.",
+      "kind_topup": "Recarga",
+      "kind_hold": "Enviando (retenido)",
+      "kind_broadcast": "Difusión",
+      "kind_refund": "Reembolso",
+      "kind_adjustment": "Ajuste",
+      "messages": "{count} mensajes",
+      "pendingTopup": "Esperando pago",
+      "payNow": "Pagar",
+      "loadFailed": "No se pudo cargar el saldo.",
+      "retry": "Reintentar"
     }
   },
   "SignupPage": {
@@ -3006,7 +3046,8 @@
       "recipientsRequired": "Proporciona `recipients` (preferido) o `phone_numbers`; debe ser una lista no vacía",
       "templateNameRequired": "El nombre de la plantilla es obligatorio",
       "templateMalformed": "El registro local de la plantilla está dañado: usa \"Sincronizar desde Meta\" en Configuración para repararlo antes de enviar la difusión.",
-      "invalidPhoneFormat": "Formato de número de teléfono no válido"
+      "invalidPhoneFormat": "Formato de número de teléfono no válido",
+      "insufficientBalance": "El saldo de difusión no alcanza para este envío. Recarga en Configuración → Saldo de difusión."
     },
     "whatsappConfig": {
       "fetchFailed": "Error al obtener la configuración",

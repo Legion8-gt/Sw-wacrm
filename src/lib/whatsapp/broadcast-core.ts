@@ -19,6 +19,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { sendTemplateMessage } from '@/lib/whatsapp/meta-api';
+import {
+  InsufficientBalanceError,
+  chargeSentMessages,
+  finishBroadcastCharge,
+  startBroadcastCharge,
+  type BroadcastCharge,
+} from '@/lib/billing/wallet';
+import { rateCategory } from '@/lib/billing/rates';
 import { decrypt } from '@/lib/whatsapp/encryption';
 import {
   parseInternationalPhone,
@@ -72,6 +80,13 @@ export interface BroadcastPlan {
   planned: PlannedRecipient[];
   /** Phones rejected up front (invalid E.164) — counted as failed. */
   rejected: number;
+  /**
+   * Wallet hold for this send (BILLING_MODE). Absent on a resume plan:
+   * those sends are charged after the fact.
+   */
+  charge?: BroadcastCharge | null;
+  /** Who started the send, for the wallet ledger. */
+  auditUserId?: string | null;
 }
 
 export interface CreatedBroadcastPlan extends BroadcastPlan {
@@ -191,6 +206,28 @@ export async function createBroadcast(
     );
   }
 
+  // Hold the estimated Meta cost before anything is persisted or sent.
+  let charge: BroadcastCharge | null = null;
+  try {
+    charge = await startBroadcastCharge({
+      accountId,
+      userId: auditUserId,
+      phones: deduped.map((r) => r.phone),
+      category: rateCategory(templateRow?.category),
+      refType: 'broadcast_batch',
+      refId: `api:${templateName}:${Date.now()}`,
+    });
+  } catch (err) {
+    if (err instanceof InsufficientBalanceError) {
+      throw new BroadcastError(
+        'insufficient_balance',
+        `Broadcast balance is too low: this send needs ${err.required} ${err.currency}, the balance is ${err.balance ?? 0} ${err.currency}. Top up in Settings → Broadcast balance.`,
+        402
+      );
+    }
+    throw err;
+  }
+
   // Persist the broadcast + its recipients. The count columns
   // (sent/delivered/read/replied/failed) are owned by the DB aggregate
   // trigger (migrations 003/005) and derived purely from
@@ -222,6 +259,8 @@ export async function createBroadcast(
     }
   );
   if (createErr || !createdRows || createdRows.length === 0) {
+    // Nothing was sent: release the whole hold.
+    await finishBroadcastCharge(charge, []);
     console.error('[broadcast-core] create broadcast error:', createErr);
     throw new BroadcastError('internal', 'Failed to create broadcast', 500);
   }
@@ -249,6 +288,8 @@ export async function createBroadcast(
     planned,
     rejected,
     duplicates: resolved.length - deduped.length,
+    charge,
+    auditUserId,
   };
 }
 
@@ -269,6 +310,7 @@ export async function deliverBroadcast(
   db: SupabaseClient,
   plan: BroadcastPlan
 ): Promise<void> {
+  const sentPhones: string[] = [];
   for (const recipient of plan.planned) {
     const variants = phoneVariants(recipient.phone);
     let sentMessageId: string | null = null;
@@ -298,6 +340,7 @@ export async function deliverBroadcast(
     }
 
     if (sentMessageId) {
+      sentPhones.push(recipient.phone);
       await db
         .from('broadcast_recipients')
         .update({
@@ -319,6 +362,23 @@ export async function deliverBroadcast(
   }
 
   await finalizeBroadcastStatus(db, plan.broadcastId);
+
+  // Wallet: settle the hold, or (resume — no hold) charge what went out.
+  try {
+    if (plan.charge) {
+      await finishBroadcastCharge(plan.charge, sentPhones);
+    } else {
+      await chargeSentMessages({
+        accountId: plan.accountId,
+        userId: plan.auditUserId ?? null,
+        sentPhones,
+        category: rateCategory(plan.templateRow?.category),
+        refId: plan.broadcastId,
+      });
+    }
+  } catch (err) {
+    console.error('[broadcast-core] wallet settle failed:', err);
+  }
 }
 
 /**

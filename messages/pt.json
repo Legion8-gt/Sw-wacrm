@@ -2019,6 +2019,7 @@
       "quick-replies": "Respostas rápidas",
       "fields": "Campos e tags",
       "deals": "Negócios e moeda",
+      "billing": "Saldo de disparos",
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
       "api": "Chaves de API"
@@ -2342,6 +2343,45 @@
       "saveFailed": "Não foi possível salvar a distribuição",
       "loadFailed": "Não foi possível carregar a distribuição",
       "adminOnly": "Somente administradores podem alterar a distribuição."
+    },
+    "billing": {
+      "title": "Saldo de disparos",
+      "description": "Saldo pré-pago para as tarifas de mensagens do WhatsApp cobradas pela Meta nos disparos. Cada envio reserva o custo estimado e é ajustado às mensagens realmente enviadas.",
+      "balance": "Saldo atual",
+      "lowBalance": "Saldo baixo — recarregue antes do próximo disparo.",
+      "modeOff": "A cobrança está desativada neste servidor, então os disparos ainda não são cobrados. Defina BILLING_MODE como track ou prepaid para começar.",
+      "modeTrack": "Os disparos são cobrados deste saldo, mas nunca bloqueados, mesmo abaixo de zero.",
+      "modePrepaid": "Um disparo é bloqueado quando o saldo não cobre o custo.",
+      "topupTitle": "Recarregar",
+      "topupDesc": "Pague com transferência, conta virtual, QRIS, carteira digital ou cartão.",
+      "customAmount": "Outro valor",
+      "topupButton": "Recarregar {amount}",
+      "topupDisabled": "A recarga online ainda não está configurada (precisa de uma chave Xendit). Peça ao operador do servidor para adicionar saldo manualmente.",
+      "topupAdminOnly": "Somente administradores podem recarregar.",
+      "topupFailed": "Não foi possível iniciar a recarga",
+      "amountRange": "Entre {min} e {max}",
+      "redirecting": "Abrindo a página de pagamento…",
+      "topupDone": "Já pagou? O saldo é atualizado assim que o gateway confirmar o pagamento.",
+      "ratesTitle": "Preço por mensagem",
+      "ratesDesc": "Quanto custa uma mensagem de modelo, por país do destinatário e categoria.",
+      "country": "País",
+      "otherCountries": "Outros países",
+      "marketing": "Marketing",
+      "utility": "Utilidade",
+      "authentication": "Autenticação",
+      "service": "Serviço",
+      "historyTitle": "Histórico",
+      "noHistory": "Nenhuma movimentação ainda.",
+      "kind_topup": "Recarga",
+      "kind_hold": "Enviando (reservado)",
+      "kind_broadcast": "Disparo",
+      "kind_refund": "Reembolso",
+      "kind_adjustment": "Ajuste",
+      "messages": "{count} mensagens",
+      "pendingTopup": "Aguardando pagamento",
+      "payNow": "Pagar",
+      "loadFailed": "Não foi possível carregar o saldo.",
+      "retry": "Tentar novamente"
     }
   },
   "SignupPage": {
@@ -3006,7 +3046,8 @@
       "recipientsRequired": "Informe `recipients` (preferencial) ou `phone_numbers` — deve ser uma lista não vazia",
       "templateNameRequired": "O nome do modelo é obrigatório",
       "templateMalformed": "O registro local do modelo está corrompido — use \"Sincronizar da Meta\" em Configurações para corrigi-lo antes de disparar.",
-      "invalidPhoneFormat": "Formato de número de telefone inválido"
+      "invalidPhoneFormat": "Formato de número de telefone inválido",
+      "insufficientBalance": "O saldo de disparos não cobre este envio. Recarregue em Configurações → Saldo de disparos."
     },
     "whatsappConfig": {
       "fetchFailed": "Falha ao buscar a configuração",
