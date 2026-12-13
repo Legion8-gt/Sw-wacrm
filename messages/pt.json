@@ -2096,6 +2096,10 @@
         "dark": "escuro"
       },
       "themes": {
+        "orange": {
+          "name": "Laranja",
+          "tagline": "Laranja suave — quente, sem ofuscar e confortável para os olhos em longos turnos."
+        },
         "violet": {
           "name": "Violeta",
           "tagline": "O padrão — transmite confiança com um toque descontraído."

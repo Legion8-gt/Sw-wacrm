@@ -2096,6 +2096,10 @@
         "dark": "oscuro"
       },
       "themes": {
+        "orange": {
+          "name": "Naranja",
+          "tagline": "Naranja suave — cálido, sin deslumbrar y descansado para la vista en jornadas largas."
+        },
         "violet": {
           "name": "Violeta",
           "tagline": "El predeterminado: transmite confianza con un toque divertido."

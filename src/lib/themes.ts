@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "orange",
   "violet",
   "emerald",
   "cobalt",
@@ -23,7 +24,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "violet";
+export const DEFAULT_THEME: ThemeId = "orange";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -67,6 +68,12 @@ export interface ThemeMeta {
 }
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
+  {
+    id: "orange",
+    name: "Orange",
+    tagline: "Soft orange — warm, low-glare and easy on the eyes for long shifts.",
+    swatch: "oklch(0.7 0.14 52)",
+  },
   {
     id: "violet",
     name: "Violet",
