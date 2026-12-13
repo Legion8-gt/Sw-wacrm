@@ -21,7 +21,7 @@ import {
 import { createClient } from "@/lib/supabase/client"
 import { useCan } from "@/hooks/use-can"
 import { useTranslations } from "next-intl"
-import type { Automation } from "@/types"
+import type { AccountMember, Automation, AutomationStep } from "@/types"
 import { Button } from "@/components/ui/button"
 import { GatedButton } from "@/components/ui/gated-button"
 import { Switch } from "@/components/ui/switch"
@@ -42,6 +42,13 @@ import {
 } from "@/components/ui/dialog"
 import { AUTOMATION_TEMPLATES, type TemplateSlug } from "@/lib/automations/templates"
 import { triggerMeta, formatRelative, isKnownTrigger } from "@/lib/automations/trigger-meta"
+import {
+  describeAutomation,
+  stepsTreeFromRows,
+  summaryOneLiner,
+  type DescribableStep,
+  type SummaryLookups,
+} from "@/lib/automations/describe"
 import { cn } from "@/lib/utils"
 
 const TEMPLATE_ORDER: TemplateSlug[] = [
@@ -67,6 +74,8 @@ export default function AutomationsPage() {
   const [error, setError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Automation | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [stepsById, setStepsById] = useState<Record<string, DescribableStep[]>>({})
+  const [lookups, setLookups] = useState<SummaryLookups>({})
 
   async function load() {
     try {
@@ -76,10 +85,61 @@ export default function AutomationsPage() {
         .select("*")
         .order("created_at", { ascending: false })
       if (fetchErr) throw fetchErr
-      setAutomations((data ?? []) as Automation[])
+      const list = (data ?? []) as Automation[]
+      setAutomations(list)
+      void loadSummaries(list)
     } catch (err) {
       setError(err instanceof Error ? err.message : t("loadFailed"))
     }
+  }
+
+  // Steps + names for the plain-language summary on each card. Best
+  // effort: a failure here just leaves the summary line out.
+  async function loadSummaries(list: Automation[]) {
+    if (list.length === 0) return
+    const supabase = createClient()
+    const [stepsRes, tagsRes, fieldsRes, members] = await Promise.all([
+      supabase
+        .from("automation_steps")
+        .select("id, automation_id, parent_step_id, branch, step_type, step_config, position")
+        .in("automation_id", list.map((a) => a.id)),
+      supabase.from("tags").select("id, name"),
+      supabase.from("custom_fields").select("id, field_name"),
+      fetch("/api/account/members", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : { members: [] }))
+        .then((j: { members?: AccountMember[] }) => j.members ?? [])
+        .catch(() => [] as AccountMember[]),
+    ])
+    if (stepsRes.error) return
+    const grouped: Record<string, AutomationStep[]> = {}
+    for (const row of (stepsRes.data ?? []) as AutomationStep[]) {
+      ;(grouped[row.automation_id] ??= []).push(row)
+    }
+    const trees: Record<string, DescribableStep[]> = {}
+    for (const a of list) {
+      trees[a.id] = stepsTreeFromRows(
+        (grouped[a.id] ?? []).map((r) => ({
+          ...r,
+          step_config: r.step_config as Record<string, unknown>,
+        })),
+      )
+    }
+    const tagNames = new Map(
+      ((tagsRes.data ?? []) as { id: string; name: string }[]).map((x) => [x.id, x.name]),
+    )
+    const fieldNames = new Map(
+      ((fieldsRes.data ?? []) as { id: string; field_name: string }[]).map((x) => [
+        `custom:${x.id}`,
+        x.field_name,
+      ]),
+    )
+    const agentNames = new Map(members.map((m) => [m.user_id, m.full_name]))
+    setLookups({
+      tag: (id) => tagNames.get(id),
+      agent: (id) => agentNames.get(id),
+      field: (key) => fieldNames.get(key),
+    })
+    setStepsById(trees)
   }
 
   useEffect(() => {
@@ -197,6 +257,7 @@ export default function AutomationsPage() {
                   </div>
                   <div className="text-sm font-semibold text-foreground">{t.name}</div>
                   <p className="mt-1 text-xs text-muted-foreground">{t.description}</p>
+                  <TemplateSummary slug={slug} />
                 </button>
               )
             })}
@@ -225,6 +286,8 @@ export default function AutomationsPage() {
               onDuplicate={() => duplicate(a)}
               onLogs={() => router.push(`/automations/${a.id}/logs`)}
               onDelete={() => setPendingDelete(a)}
+              steps={stepsById[a.id]}
+              lookups={lookups}
               t={t}
             />
           ))}
@@ -269,9 +332,13 @@ function AutomationCard({
   onDuplicate,
   onLogs,
   onDelete,
+  steps,
+  lookups,
   t,
 }: {
   automation: Automation
+  steps?: DescribableStep[]
+  lookups: SummaryLookups
   onToggle: (next: boolean) => void
   onEdit: () => void
   onDuplicate: () => void
@@ -281,6 +348,22 @@ function AutomationCard({
 }) {
   const tTriggers = useTranslations("Automations.builder.triggers")
   const tRelative = useTranslations("Automations.relative")
+  const tSummary = useTranslations("Automations.summary")
+  const summaryT = (key: string, values?: Record<string, string | number>) => tSummary(key, values)
+  const oneLine = steps
+    ? summaryOneLiner(
+        describeAutomation(
+          {
+            trigger_type: automation.trigger_type,
+            trigger_config: automation.trigger_config as Record<string, unknown>,
+            steps,
+          },
+          summaryT,
+          lookups,
+        ),
+        summaryT,
+      )
+    : null
   const meta = triggerMeta(automation.trigger_type)
   const triggerLabel = isKnownTrigger(automation.trigger_type)
     ? tTriggers(`${automation.trigger_type}.label`)
@@ -313,6 +396,11 @@ function AutomationCard({
           </div>
           {automation.description && (
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{automation.description}</p>
+          )}
+          {oneLine && (
+            <p className="mt-1.5 line-clamp-2 rounded-md bg-primary/5 px-2 py-1 text-xs text-foreground/80">
+              {oneLine}
+            </p>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span
@@ -371,4 +459,33 @@ function AutomationCard({
       </div>
     </li>
   )
+}
+
+function TemplateSummary({ slug }: { slug: TemplateSlug }) {
+  const tSummary = useTranslations("Automations.summary")
+  const tpl = AUTOMATION_TEMPLATES[slug]
+  const summaryT = (key: string, values?: Record<string, string | number>) => tSummary(key, values)
+  const steps = stepsTreeFromRows(
+    tpl.steps.map((seed, i) => ({
+      id: String(i),
+      parent_step_id: seed.parent_index == null ? null : String(seed.parent_index),
+      branch: seed.branch ?? null,
+      step_type: seed.step_type,
+      step_config: seed.step_config as Record<string, unknown>,
+      position: i,
+    })),
+  )
+  const line = summaryOneLiner(
+    describeAutomation(
+      {
+        trigger_type: tpl.trigger_type,
+        trigger_config: tpl.trigger_config as Record<string, unknown>,
+        steps,
+      },
+      summaryT,
+    ),
+    summaryT,
+    1,
+  )
+  return <p className="mt-2 line-clamp-3 text-[11px] text-foreground/70">{line}</p>
 }

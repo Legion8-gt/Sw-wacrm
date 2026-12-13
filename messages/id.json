@@ -328,6 +328,46 @@
         "days": "{value} hr {remainder} j",
         "daysOnly": "{value} hr"
       }
+    },
+    "quickStart": {
+      "title": "Mulai cepat",
+      "description": "{done} dari {total} selesai — setelah semua beres, AI menjawab dulu lalu menyerahkan chat ke agen yang tepat.",
+      "hide": "Sembunyikan panduan",
+      "doneLabel": "(selesai)",
+      "todoLabel": "(belum)",
+      "askAdmin": "Minta admin melakukan langkah ini.",
+      "steps": {
+        "whatsapp": {
+          "title": "Hubungkan WhatsApp",
+          "description": "Tautkan nomor yang dihubungi pelanggan.",
+          "action": "Hubungkan"
+        },
+        "ai": {
+          "title": "Aktifkan agen AI",
+          "description": "Masukkan key AI dan nyalakan balas otomatis agar setiap chat langsung dijawab.",
+          "action": "Atur AI"
+        },
+        "teammate": {
+          "title": "Undang tim",
+          "description": "Tambahkan agen yang akan mengambil alih chat dari AI.",
+          "action": "Undang"
+        },
+        "routing": {
+          "title": "Bagi chat otomatis",
+          "description": "Pilih \"Bergiliran\" atau \"Paling senggang\" agar chat yang diserahkan langsung sampai ke orangnya.",
+          "action": "Aktifkan"
+        },
+        "template": {
+          "title": "Ajukan template",
+          "description": "Dibutuhkan untuk broadcast dan mengirim pesan setelah 24 jam.",
+          "action": "Buat template"
+        },
+        "trackingLink": {
+          "title": "Buat tracking link",
+          "description": "Pasang di bio atau iklan untuk melihat channel mana yang mendatangkan pelanggan.",
+          "action": "Buat link"
+        }
+      }
     }
   },
   "Inbox": {
@@ -1387,6 +1427,69 @@
         "when": "saat {subject}",
         "noUrl": "tanpa url"
       }
+    },
+    "summary": {
+      "panelTitle": "Ringkasan alur",
+      "panelHint": "Beginilah otomasi ini berjalan, dalam bahasa sehari-hari. Ubah langkahnya di bawah dan ringkasan ini ikut berubah.",
+      "show": "Tampilkan ringkasan",
+      "hide": "Sembunyikan",
+      "whenLabel": "Pemicu",
+      "thenLabel": "Lalu",
+      "missing": "(belum diisi)",
+      "when": {
+        "new_message_received": "Saat ada pesan masuk",
+        "first_inbound_message": "Saat kontak mengirim pesan pertamanya",
+        "keywordContains": "Saat pesan mengandung {keywords}",
+        "keywordExact": "Saat pesan persis {keywords}",
+        "keywordWord": "Saat pesan memuat kata {keywords}",
+        "interactive_reply": "Saat pelanggan menekan tombol/daftar {ids}",
+        "new_contact_created": "Saat kontak baru dibuat",
+        "conversation_assigned": "Saat percakapan ditugaskan ke agen",
+        "tag_added": "Saat tag {tag} ditambahkan",
+        "time_based": "Sesuai jadwal {schedule}",
+        "unknown": "Saat {type}"
+      },
+      "steps": {
+        "send_message": "Kirim pesan “{text}”",
+        "send_buttons": "Kirim pesan bertombol “{text}”",
+        "send_list": "Kirim daftar pilihan “{text}”",
+        "waitForReply": "{step}, lalu tunggu balasan",
+        "send_template": "Kirim template {name}",
+        "add_tag": "Beri tag {tag}",
+        "remove_tag": "Hapus tag {tag}",
+        "assignSpecific": "Tugaskan ke {agent}",
+        "assignRoundRobin": "Bagikan ke agen secara bergiliran",
+        "update_contact_field": "Isi kolom {field} dengan “{value}”",
+        "create_deal": "Buat deal “{title}”",
+        "wait": {
+          "minutes": "Tunggu {amount} menit",
+          "hours": "Tunggu {amount} jam",
+          "days": "Tunggu {amount} hari"
+        },
+        "waitMissing": "Tunggu (durasi belum diisi)",
+        "send_webhook": "Kirim data ke {host}",
+        "close_conversation": "Tutup percakapan",
+        "unknown": "Langkah {type}"
+      },
+      "condition": {
+        "time": "Cek: apakah sekarang jam {range}?",
+        "tag": "Cek: apakah kontak punya tag {tag}?",
+        "field": "Cek: apakah kolom {field} = “{value}”?",
+        "message": "Cek: apakah pesan mengandung “{value}”?",
+        "unknown": "Cek kondisi (belum diatur)"
+      },
+      "branch": {
+        "yes": "Jika ya",
+        "no": "Jika tidak",
+        "empty": "tidak melakukan apa-apa"
+      },
+      "oneLine": {
+        "base": "{when}, lalu {steps}",
+        "joiner": ", lalu ",
+        "more": "{sentence} (+{count} langkah lagi)",
+        "noSteps": "{when}, belum ada langkah"
+      },
+      "noSteps": "Belum ada langkah. Tambahkan langkah pertama di bawah."
     }
   },
   "Flows": {
@@ -3134,7 +3237,8 @@
       "aiReplies": "{count, plural, other {# balasan AI}}",
       "aiResolved": "Selesai oleh AI saja",
       "handoffs": "{count, plural, other {# diserahkan ke agen}}",
-      "closed": "Chat ditutup oleh agen"
+      "closed": "Chat ditutup oleh agen",
+      "changeHint": "Paruh kedua periode dibanding paruh pertama"
     },
     "insights": {
       "title": "Insight",
@@ -3174,7 +3278,8 @@
       "overloaded": {
         "text": "{name} punya {open} chat terbuka, jauh di atas rata-rata tim.",
         "action": "Ubah pembagian chat ke “Paling senggang” atau atur batas per agen."
-      }
+      },
+      "open": "Buka"
     },
     "agents": {
       "title": "Performa agen",
@@ -3263,6 +3368,23 @@
       "offline": "Offline / QR",
       "other": "Lainnya",
       "direct": "Langsung / tidak diketahui"
+    },
+    "trend": {
+      "title": "Per hari",
+      "description": "Prospek baru, chat yang diserahkan AI ke tim, dan chat yang ditutup tim.",
+      "leads": "Prospek baru",
+      "handoffs": "Diserahkan ke tim",
+      "closed": "Ditutup",
+      "empty": "Belum ada aktivitas di periode ini. Grafik terisi seiring chat masuk."
+    },
+    "team": {
+      "title": "Beban kerja tim",
+      "description": "Chat yang ditutup tiap orang di periode ini, dan berapa yang masih terbuka sekarang.",
+      "closedCount": "{count} ditutup",
+      "openCount": "{count} terbuka",
+      "legendClosed": "Ditutup di periode ini",
+      "legendOpen": "Terbuka sekarang",
+      "empty": "Belum ada chat yang ditugaskan ke tim."
     }
   }
 }

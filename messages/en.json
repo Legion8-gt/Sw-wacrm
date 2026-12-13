@@ -328,6 +328,46 @@
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
       }
+    },
+    "quickStart": {
+      "title": "Quick start",
+      "description": "{done} of {total} done — finish these and the AI answers first, then hands chats to the right teammate.",
+      "hide": "Hide quick start",
+      "doneLabel": "(done)",
+      "todoLabel": "(to do)",
+      "askAdmin": "Ask an admin to do this.",
+      "steps": {
+        "whatsapp": {
+          "title": "Connect WhatsApp",
+          "description": "Link the number your customers message.",
+          "action": "Connect"
+        },
+        "ai": {
+          "title": "Turn on the AI agent",
+          "description": "Add your AI key and switch on auto-reply so every chat gets an instant first answer.",
+          "action": "Set up AI"
+        },
+        "teammate": {
+          "title": "Invite your team",
+          "description": "Add the agents who will take over chats from the AI.",
+          "action": "Invite"
+        },
+        "routing": {
+          "title": "Share chats automatically",
+          "description": "Pick \"Take turns\" or \"Least busy\" so handed-off chats go straight to someone.",
+          "action": "Turn on"
+        },
+        "template": {
+          "title": "Get a template approved",
+          "description": "Needed for broadcasts and to message people after 24 hours.",
+          "action": "Create template"
+        },
+        "trackingLink": {
+          "title": "Create a tracking link",
+          "description": "Put it in your bio or ads to see which channel brings customers.",
+          "action": "Create link"
+        }
+      }
     }
   },
   "Inbox": {
@@ -1387,6 +1427,69 @@
         "when": "when {subject}",
         "noUrl": "no url"
       }
+    },
+    "summary": {
+      "panelTitle": "Flow summary",
+      "panelHint": "This is how the automation runs, in plain words. Change the steps below and the summary updates.",
+      "show": "Show summary",
+      "hide": "Hide",
+      "whenLabel": "Trigger",
+      "thenLabel": "Then",
+      "missing": "(not set)",
+      "when": {
+        "new_message_received": "When a message comes in",
+        "first_inbound_message": "When a contact sends their first message",
+        "keywordContains": "When a message contains {keywords}",
+        "keywordExact": "When a message is exactly {keywords}",
+        "keywordWord": "When a message has the word {keywords}",
+        "interactive_reply": "When the customer taps button/list {ids}",
+        "new_contact_created": "When a new contact is created",
+        "conversation_assigned": "When a conversation is assigned to an agent",
+        "tag_added": "When tag {tag} is added",
+        "time_based": "On schedule {schedule}",
+        "unknown": "When {type}"
+      },
+      "steps": {
+        "send_message": "Send message “{text}”",
+        "send_buttons": "Send buttons “{text}”",
+        "send_list": "Send list “{text}”",
+        "waitForReply": "{step}, then wait for a reply",
+        "send_template": "Send template {name}",
+        "add_tag": "Add tag {tag}",
+        "remove_tag": "Remove tag {tag}",
+        "assignSpecific": "Assign to {agent}",
+        "assignRoundRobin": "Share among agents in turn",
+        "update_contact_field": "Set {field} to “{value}”",
+        "create_deal": "Create deal “{title}”",
+        "wait": {
+          "minutes": "Wait {amount} min",
+          "hours": "Wait {amount} h",
+          "days": "Wait {amount} d"
+        },
+        "waitMissing": "Wait (duration not set)",
+        "send_webhook": "Send data to {host}",
+        "close_conversation": "Close the conversation",
+        "unknown": "Step {type}"
+      },
+      "condition": {
+        "time": "Check: is it between {range}?",
+        "tag": "Check: does the contact have tag {tag}?",
+        "field": "Check: is {field} = “{value}”?",
+        "message": "Check: does the message contain “{value}”?",
+        "unknown": "Check a condition (not set)"
+      },
+      "branch": {
+        "yes": "If yes",
+        "no": "If no",
+        "empty": "do nothing"
+      },
+      "oneLine": {
+        "base": "{when}, then {steps}",
+        "joiner": ", then ",
+        "more": "{sentence} (+{count} more)",
+        "noSteps": "{when}, no steps yet"
+      },
+      "noSteps": "No steps yet. Add the first step below."
     }
   },
   "Flows": {
@@ -3134,7 +3237,8 @@
       "aiReplies": "{count, plural, =1 {# AI reply} other {# AI replies}}",
       "aiResolved": "Handled by AI alone",
       "handoffs": "{count, plural, =1 {# handoff to a person} other {# handoffs to a person}}",
-      "closed": "Chats closed by agents"
+      "closed": "Chats closed by agents",
+      "changeHint": "Second half of the period compared with the first half"
     },
     "insights": {
       "title": "Insights",
@@ -3174,7 +3278,8 @@
       "overloaded": {
         "text": "{name} has {open} open chats, well above the team average.",
         "action": "Switch routing to “Least busy” or set a per-agent limit."
-      }
+      },
+      "open": "Open"
     },
     "agents": {
       "title": "Agent performance",
@@ -3263,6 +3368,23 @@
       "offline": "Offline / QR",
       "other": "Other",
       "direct": "Direct / unknown"
+    },
+    "trend": {
+      "title": "Day by day",
+      "description": "New leads, chats the AI handed to your team, and chats your team closed.",
+      "leads": "New leads",
+      "handoffs": "Handed to team",
+      "closed": "Closed",
+      "empty": "Nothing happened in this period yet. The chart fills in as chats come in."
+    },
+    "team": {
+      "title": "Team workload",
+      "description": "Chats each person closed in this period, and how many they have open now.",
+      "closedCount": "{count} closed",
+      "openCount": "{count} open",
+      "legendClosed": "Closed in period",
+      "legendOpen": "Open now",
+      "empty": "No chats assigned to the team yet."
     }
   }
 }

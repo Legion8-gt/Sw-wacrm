@@ -10,6 +10,8 @@ import {
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
+import { FlowSummary } from "@/components/automations/flow-summary"
+import { describeAutomation, type SummaryLookups } from "@/lib/automations/describe"
 import {
   ArrowLeft,
   ChevronDown,
@@ -782,6 +784,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         <div className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
         <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-0 px-4 py-10">
           <ResourcesProvider>
+            <BuilderSummary state={state} />
             <TriggerCard
               type={state.trigger_type}
               config={state.trigger_config}
@@ -805,6 +808,37 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
       </div>
     </div>
   )
+}
+
+// ------------------------------------------------------------
+// Plain-language summary (mirrors the canvas, resolves names)
+// ------------------------------------------------------------
+
+function BuilderSummary({ state }: { state: BuilderInitial }) {
+  const tSummary = useTranslations("Automations.summary")
+  const t = useTranslations("Automations.builder")
+  const { tags, members, customFields } = useResources()
+  const lookups: SummaryLookups = {
+    tag: (id) => tags.find((x) => x.id === id)?.name,
+    agent: (id) => members.find((m) => m.user_id === id)?.full_name,
+    field: (key) => {
+      if (key === "name" || key === "email" || key === "company") return t(`fields.${key}`)
+      if (key.startsWith("custom:")) {
+        return customFields.find((f) => `custom:${f.id}` === key)?.field_name
+      }
+      return undefined
+    },
+  }
+  const summary = describeAutomation(
+    {
+      trigger_type: state.trigger_type,
+      trigger_config: state.trigger_config,
+      steps: state.steps,
+    },
+    (key, values) => tSummary(key, values),
+    lookups,
+  )
+  return <FlowSummary summary={summary} className="mb-6 sm:max-w-md" />
 }
 
 // ------------------------------------------------------------

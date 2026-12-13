@@ -328,6 +328,46 @@
         "days": "{value}일 {remainder}시간",
         "daysOnly": "{value}일"
       }
+    },
+    "quickStart": {
+      "title": "빠른 시작",
+      "description": "{total}개 중 {done}개 완료 — 모두 마치면 AI가 먼저 답하고 알맞은 팀원에게 채팅을 넘깁니다.",
+      "hide": "빠른 시작 숨기기",
+      "doneLabel": "(완료)",
+      "todoLabel": "(할 일)",
+      "askAdmin": "관리자에게 요청하세요.",
+      "steps": {
+        "whatsapp": {
+          "title": "WhatsApp 연결",
+          "description": "고객이 메시지를 보내는 번호를 연결하세요.",
+          "action": "연결"
+        },
+        "ai": {
+          "title": "AI 에이전트 켜기",
+          "description": "AI 키를 추가하고 자동 응답을 켜서 모든 채팅에 즉시 첫 답변을 보내세요.",
+          "action": "AI 설정"
+        },
+        "teammate": {
+          "title": "팀 초대",
+          "description": "AI에게서 채팅을 넘겨받을 상담원을 추가하세요.",
+          "action": "초대"
+        },
+        "routing": {
+          "title": "채팅 자동 배분",
+          "description": "\"순서대로\" 또는 \"가장 한가한 사람\"을 선택하면 넘겨진 채팅이 바로 배정됩니다.",
+          "action": "켜기"
+        },
+        "template": {
+          "title": "템플릿 승인받기",
+          "description": "브로드캐스트와 24시간 이후 메시지에 필요합니다.",
+          "action": "템플릿 만들기"
+        },
+        "trackingLink": {
+          "title": "추적 링크 만들기",
+          "description": "바이오나 광고에 넣어 어떤 채널이 고객을 데려오는지 확인하세요.",
+          "action": "링크 만들기"
+        }
+      }
     }
   },
   "Inbox": {
@@ -1387,6 +1427,69 @@
         "when": "{subject} 조건",
         "noUrl": "URL 없음"
       }
+    },
+    "summary": {
+      "panelTitle": "흐름 요약",
+      "panelHint": "이 자동화가 어떻게 동작하는지 쉬운 말로 보여줍니다. 아래 단계를 바꾸면 요약도 바뀝니다.",
+      "show": "요약 보기",
+      "hide": "숨기기",
+      "whenLabel": "트리거",
+      "thenLabel": "그다음",
+      "missing": "(미설정)",
+      "when": {
+        "new_message_received": "메시지가 들어오면",
+        "first_inbound_message": "연락처가 첫 메시지를 보내면",
+        "keywordContains": "메시지에 {keywords}이(가) 포함되면",
+        "keywordExact": "메시지가 정확히 {keywords}이면",
+        "keywordWord": "메시지에 단어 {keywords}이(가) 있으면",
+        "interactive_reply": "고객이 버튼/목록 {ids}을(를) 누르면",
+        "new_contact_created": "새 연락처가 생성되면",
+        "conversation_assigned": "대화가 상담원에게 배정되면",
+        "tag_added": "태그 {tag}이(가) 추가되면",
+        "time_based": "일정 {schedule}에 따라",
+        "unknown": "{type} 시"
+      },
+      "steps": {
+        "send_message": "메시지 보내기 “{text}”",
+        "send_buttons": "버튼 보내기 “{text}”",
+        "send_list": "목록 보내기 “{text}”",
+        "waitForReply": "{step} 후 답장 대기",
+        "send_template": "템플릿 {name} 보내기",
+        "add_tag": "태그 {tag} 추가",
+        "remove_tag": "태그 {tag} 제거",
+        "assignSpecific": "{agent}에게 배정",
+        "assignRoundRobin": "상담원에게 순서대로 배분",
+        "update_contact_field": "{field}을(를) “{value}”(으)로 설정",
+        "create_deal": "딜 “{title}” 만들기",
+        "wait": {
+          "minutes": "{amount}분 대기",
+          "hours": "{amount}시간 대기",
+          "days": "{amount}일 대기"
+        },
+        "waitMissing": "대기 (시간 미설정)",
+        "send_webhook": "{host}(으)로 데이터 보내기",
+        "close_conversation": "대화 종료",
+        "unknown": "{type} 단계"
+      },
+      "condition": {
+        "time": "확인: 지금이 {range} 사이인가?",
+        "tag": "확인: 연락처에 태그 {tag}이(가) 있는가?",
+        "field": "확인: {field} = “{value}”인가?",
+        "message": "확인: 메시지에 “{value}”이(가) 포함되는가?",
+        "unknown": "조건 확인 (미설정)"
+      },
+      "branch": {
+        "yes": "예이면",
+        "no": "아니면",
+        "empty": "아무것도 안 함"
+      },
+      "oneLine": {
+        "base": "{when}: {steps}",
+        "joiner": " → ",
+        "more": "{sentence} (+{count}개 더)",
+        "noSteps": "{when}: 아직 단계 없음"
+      },
+      "noSteps": "아직 단계가 없습니다. 아래에서 첫 단계를 추가하세요."
     }
   },
   "Flows": {
@@ -3134,7 +3237,8 @@
       "aiReplies": "AI 응답 {count}개",
       "aiResolved": "AI 단독 처리",
       "handoffs": "사람에게 넘긴 대화 {count}건",
-      "closed": "상담원이 종료한 대화"
+      "closed": "상담원이 종료한 대화",
+      "changeHint": "기간 후반을 전반과 비교한 값"
     },
     "insights": {
       "title": "인사이트",
@@ -3174,7 +3278,8 @@
       "overloaded": {
         "text": "{name} 님의 열린 대화가 {open}건으로 팀 평균보다 훨씬 많습니다.",
         "action": "“가장 한가한 사람” 방식으로 바꾸거나 상담원별 한도를 설정하세요."
-      }
+      },
+      "open": "열기"
     },
     "agents": {
       "title": "상담원 성과",
@@ -3263,6 +3368,23 @@
       "offline": "오프라인 / QR",
       "other": "기타",
       "direct": "직접 / 알 수 없음"
+    },
+    "trend": {
+      "title": "일별 추이",
+      "description": "새 리드, AI가 팀에 넘긴 채팅, 팀이 종료한 채팅입니다.",
+      "leads": "새 리드",
+      "handoffs": "팀에 전달",
+      "closed": "종료",
+      "empty": "이 기간에는 아직 활동이 없습니다. 채팅이 들어오면 그래프가 채워집니다."
+    },
+    "team": {
+      "title": "팀 업무량",
+      "description": "기간 중 각 담당자가 종료한 채팅과 현재 열려 있는 채팅 수입니다.",
+      "closedCount": "{count}건 종료",
+      "openCount": "{count}건 진행 중",
+      "legendClosed": "기간 중 종료",
+      "legendOpen": "현재 진행 중",
+      "empty": "아직 팀에 배정된 채팅이 없습니다."
     }
   }
 }

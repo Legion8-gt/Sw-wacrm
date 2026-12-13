@@ -207,3 +207,22 @@ describe('csv', () => {
     expect(csv.split('\r\n')[1]).toBe('Sari,0,0,0,0,0,2.3,,0,0');
   });
 });
+
+describe('trend helpers', () => {
+  const pt = (day: string, leads: number) => ({ day, leads, aiReplies: 0, handoffs: 0, closed: 0 });
+
+  it('normalizeTrend coerces numbers and tolerates junk', async () => {
+    const { normalizeTrend } = await import('./reports');
+    expect(normalizeTrend(null)).toEqual([]);
+    expect(normalizeTrend([{ day: '2026-12-01', leads: '3' }])).toEqual([pt('2026-12-01', 3)]);
+  });
+
+  it('trendChange compares the second half with the first', async () => {
+    const { trendChange } = await import('./reports');
+    expect(trendChange([pt('a', 2), pt('b', 2), pt('c', 3), pt('d', 3)], 'leads')).toBe(50);
+    expect(trendChange([pt('a', 4), pt('b', 2)], 'leads')).toBe(-50);
+    expect(trendChange([pt('a', 0), pt('b', 5)], 'leads')).toBeNull();
+    expect(trendChange([pt('a', 0), pt('b', 0)], 'leads')).toBe(0);
+    expect(trendChange([pt('a', 1)], 'leads')).toBeNull();
+  });
+});

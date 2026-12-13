@@ -23,12 +23,15 @@ import {
   type AgentReport,
   type AttributionReport,
   type ReportRange,
+  type TrendPoint,
 } from '@/lib/reports/reports';
 import { AgentTable } from '@/components/reports/agent-table';
 import { AiSummary } from '@/components/reports/ai-summary';
 import { InsightsCard } from '@/components/reports/insights-card';
 import { SourcesCard } from '@/components/reports/sources-card';
 import { TrackingLinksCard } from '@/components/reports/tracking-links-card';
+import { TrendCard } from '@/components/reports/trend-card';
+import { TeamLoadCard } from '@/components/reports/team-load-card';
 
 export default function ReportsPage() {
   return (
@@ -49,6 +52,7 @@ function ReportsPageInner() {
     days: ReportRange;
     agents: AgentReport;
     attribution: AttributionReport;
+    trend: TrendPoint[];
   } | null>(null);
   const [failed, setFailed] = useState(false);
   const requestRef = useRef(0);
@@ -119,24 +123,36 @@ function ReportsPageInner() {
         </div>
       ) : (
         <>
-          <AiSummary report={current?.agents ?? null} leads={leads} />
+          <AiSummary
+            report={current?.agents ?? null}
+            leads={leads}
+            trend={current?.trend ?? null}
+          />
           <InsightsCard insights={insights} />
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <TrendCard trend={current?.trend ?? null} />
+            <TeamLoadCard report={current?.agents ?? null} />
+          </div>
           <AgentTable
             report={current?.agents ?? null}
             currency={defaultCurrency}
             days={range}
           />
           <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
-            <SourcesCard
-              report={current?.attribution ?? null}
-              currency={defaultCurrency}
-            />
-            <TrackingLinksCard
-              links={current?.attribution.links ?? null}
-              accountId={accountId}
-              canEdit={canEditSettings}
-              onChanged={() => refresh(range)}
-            />
+            <div id="sources" className="scroll-mt-20">
+              <SourcesCard
+                report={current?.attribution ?? null}
+                currency={defaultCurrency}
+              />
+            </div>
+            <div id="tracking-links" className="scroll-mt-20">
+              <TrackingLinksCard
+                links={current?.attribution.links ?? null}
+                accountId={accountId}
+                canEdit={canEditSettings}
+                onChanged={() => refresh(range)}
+              />
+            </div>
           </div>
         </>
       )}
