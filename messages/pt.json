@@ -41,7 +41,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "reports": "Relatórios"
   },
   "Header": {
     "dashboard": "Painel",
@@ -58,7 +59,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "reports": "Relatórios"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -2303,6 +2305,39 @@
       "textPlaceholder": "O texto da mensagem a inserir",
       "cancel": "Cancelar",
       "save": "Salvar"
+    },
+    "routing": {
+      "title": "Distribuição automática para atendentes",
+      "description": "Quando uma conversa precisa de uma pessoa (a IA transfere, atinge o limite de respostas ou está desligada), atribua-a automaticamente a um colega em vez de deixá-la na fila.",
+      "strategyLabel": "Como as conversas são distribuídas",
+      "strategies": {
+        "manual": {
+          "name": "Desligado",
+          "desc": "As conversas esperam na fila compartilhada até alguém pegar."
+        },
+        "round_robin": {
+          "name": "Revezamento",
+          "desc": "Cada nova conversa vai para o próximo colega da vez."
+        },
+        "least_busy": {
+          "name": "Menos ocupado",
+          "desc": "Cada nova conversa vai para quem tem menos conversas abertas."
+        }
+      },
+      "onlineOnly": "Somente colegas online",
+      "onlineOnlyDesc": "Ignora quem está ausente ou offline. Se ninguém estiver online, a conversa espera na fila.",
+      "maxOpen": "Máximo de conversas abertas por colega",
+      "maxOpenPlaceholder": "Sem limite",
+      "maxOpenHint": "Quem atingir esse limite é ignorado. Deixe vazio para não limitar.",
+      "maxOpenInvalid": "Digite um número inteiro de 1 a 1000, ou deixe vazio.",
+      "members": "Quem recebe conversas ({count})",
+      "membersDesc": "Desmarque quem não deve receber conversas automaticamente.",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "saveSuccess": "Distribuição atualizada",
+      "saveFailed": "Não foi possível salvar a distribuição",
+      "loadFailed": "Não foi possível carregar a distribuição",
+      "adminOnly": "Somente administradores podem alterar a distribuição."
     }
   },
   "SignupPage": {
@@ -3035,6 +3070,154 @@
       "submitFailed": "Falha ao enviar o modelo.",
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
+    }
+  },
+  "Reports": {
+    "title": "Relatórios e insights",
+    "description": "Desempenho da equipe e origem dos seus leads, registrados automaticamente.",
+    "rangeLabel": "Período do relatório",
+    "range": {
+      "7": "7 dias",
+      "30": "30 dias",
+      "90": "90 dias"
+    },
+    "loadFailed": "Não foi possível carregar os relatórios.",
+    "retry": "Tentar novamente",
+    "summary": {
+      "leads": "Novos leads",
+      "aiConversations": "Conversas respondidas pela IA",
+      "aiReplies": "{count, plural, =1 {# resposta da IA} other {# respostas da IA}}",
+      "aiResolved": "Resolvidas só pela IA",
+      "handoffs": "{count, plural, =1 {# transferência para uma pessoa} other {# transferências para uma pessoa}}",
+      "closed": "Conversas encerradas por atendentes"
+    },
+    "insights": {
+      "title": "Insights",
+      "description": "O que se destaca neste período e o que fazer.",
+      "noData": {
+        "text": "Ainda não há atividade suficiente para identificar padrões.",
+        "action": "Compartilhe um link de rastreamento e ative a distribuição automática."
+      },
+      "topChannel": {
+        "text": "{channel} traz {pct}% dos seus leads ({leads}).",
+        "action": "Continue investindo aqui e veja abaixo se esses leads compram."
+      },
+      "bestConverting": {
+        "text": "Leads de {channel} convertem melhor: {pct}% viram vendas.",
+        "action": "Considere direcionar mais orçamento para essa origem."
+      },
+      "clicksNoLeads": {
+        "text": "“{name}” teve {clicks} cliques mas nenhuma conversa.",
+        "action": "Confira o número de WhatsApp e a mensagem pré-preenchida do link."
+      },
+      "aiDeflection": {
+        "text": "A IA resolveu sozinha {pct}% das conversas que respondeu ({count}).",
+        "action": "Adicione à base de conhecimento o que ela responde bem."
+      },
+      "highHandoff": {
+        "text": "A IA transfere {pct}% das conversas para uma pessoa.",
+        "action": "Revise as notas de transferência e complete a base de conhecimento."
+      },
+      "slowPickup": {
+        "text": "{name} leva cerca de {minutes} min para assumir uma conversa, contra {team} min da equipe.",
+        "action": "Verifique a carga de trabalho ou o horário dessa pessoa."
+      },
+      "topCloser": {
+        "text": "{name} encerrou mais conversas ({closed}).",
+        "action": "Compartilhe com a equipe o que funciona para essa pessoa."
+      },
+      "overloaded": {
+        "text": "{name} tem {open} conversas abertas, bem acima da média.",
+        "action": "Mude para “Menos ocupado” ou defina um limite por atendente."
+      }
+    },
+    "agents": {
+      "title": "Desempenho dos atendentes",
+      "description": "Registrado automaticamente a partir de atribuições, respostas e conversas encerradas.",
+      "export": "Exportar CSV",
+      "empty": "Ainda não há membros na equipe.",
+      "autoShort": "({count} auto)",
+      "columns": {
+        "member": "Atendente",
+        "assigned": "Atribuídas",
+        "autoRouted": "Atribuídas auto",
+        "closed": "Encerradas",
+        "replies": "Respostas",
+        "openNow": "Abertas agora",
+        "pickup": "Tempo para assumir",
+        "resolution": "Tempo para encerrar",
+        "pickupMinutes": "Tempo para assumir (min)",
+        "resolutionMinutes": "Tempo para encerrar (min)",
+        "dealsWon": "Negócios ganhos",
+        "revenue": "Receita"
+      }
+    },
+    "sources": {
+      "title": "Origem dos leads",
+      "description": "Primeira origem de cada novo contato: links de rastreamento, anúncios Click-to-WhatsApp ou direto.",
+      "empty": "Nenhum lead novo neste período.",
+      "campaignsTitle": "Principais campanhas",
+      "columns": {
+        "channel": "Origem",
+        "campaign": "Campanha",
+        "clicks": "Cliques",
+        "leads": "Leads",
+        "dealsWon": "Ganhos",
+        "conversion": "Conversão",
+        "revenue": "Receita"
+      }
+    },
+    "links": {
+      "title": "Links de rastreamento",
+      "description": "Use na bio, posts, anúncios ou QR codes. Cada um abre o WhatsApp e marca a conversa com a origem.",
+      "new": "Novo link",
+      "empty": "Ainda não há links de rastreamento.",
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "copyFailed": "Não foi possível copiar o link",
+      "archive": "Arquivar link",
+      "archiveFailed": "Não foi possível arquivar o link",
+      "created": "Link criado",
+      "createFailed": "Não foi possível criar o link",
+      "dialogTitle": "Novo link de rastreamento",
+      "dialogDescription": "Quem tocar chega ao WhatsApp com sua mensagem pronta para enviar.",
+      "defaultMessage": "Olá, quero saber mais.",
+      "cancel": "Cancelar",
+      "create": "Criar link",
+      "fields": {
+        "name": "Nome",
+        "namePlaceholder": "ex.: Bio do Instagram",
+        "channel": "Origem",
+        "campaign": "Campanha (opcional)",
+        "campaignPlaceholder": "ex.: promo-dezembro",
+        "phone": "Seu número de WhatsApp",
+        "phoneHint": "O número da empresa para o qual os clientes vão escrever. Um 0 inicial é lido como +62.",
+        "message": "Mensagem pré-preenchida",
+        "messageHint": "Um código curto como (ref:AB12CD) é adicionado para ligar a conversa a este link."
+      },
+      "columns": {
+        "name": "Link",
+        "channel": "Origem",
+        "clicks": "Cliques",
+        "leads": "Leads",
+        "dealsWon": "Ganhos"
+      }
+    },
+    "channels": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "x": "X (Twitter)",
+      "linkedin": "LinkedIn",
+      "google_ads": "Google Ads",
+      "meta_ads": "Meta Ads (Click-to-WhatsApp)",
+      "tiktok_ads": "TikTok Ads",
+      "website": "Site",
+      "email": "E-mail",
+      "offline": "Offline / QR",
+      "other": "Outro",
+      "direct": "Direto / desconhecido"
     }
   }
 }

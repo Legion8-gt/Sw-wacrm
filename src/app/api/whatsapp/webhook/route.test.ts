@@ -6,6 +6,8 @@ const h = vi.hoisted(() => ({
   resumeAwaitingReply: vi.fn(),
   dispatchInboundToFlows: vi.fn(),
   dispatchInboundToAiReply: vi.fn(),
+  captureAcquisition: vi.fn(),
+  autoRouteIfNeeded: vi.fn(),
   dispatchWebhookEvent: vi.fn(),
   applyMessageStatus: vi.fn(),
   state: {
@@ -292,6 +294,12 @@ vi.mock('@/lib/flows/engine', () => ({
 vi.mock('@/lib/ai/auto-reply', () => ({
   dispatchInboundToAiReply: h.dispatchInboundToAiReply,
 }))
+vi.mock('@/lib/attribution/tracking', () => ({
+  captureAcquisition: h.captureAcquisition,
+}))
+vi.mock('@/lib/routing/auto-route', () => ({
+  autoRouteIfNeeded: h.autoRouteIfNeeded,
+}))
 vi.mock('@/lib/webhooks/deliver', () => ({
   dispatchWebhookEvent: h.dispatchWebhookEvent,
 }))
@@ -422,6 +430,8 @@ beforeEach(() => {
   h.dispatchInboundToFlows.mockResolvedValue({ consumed: false })
   h.resumeAwaitingReply.mockResolvedValue(false)
   h.dispatchInboundToAiReply.mockResolvedValue(undefined)
+  h.captureAcquisition.mockResolvedValue(null)
+  h.autoRouteIfNeeded.mockResolvedValue(null)
   h.dispatchWebhookEvent.mockResolvedValue(undefined)
   h.applyMessageStatus.mockResolvedValue([])
   h.runAutomationsForTrigger.mockImplementation(() => {
@@ -450,6 +460,12 @@ describe('inbound webhook: idempotent insert (#367)', () => {
     expect(h.state.rpcCalls).toHaveLength(1)
     expect(h.dispatchInboundToFlows).toHaveBeenCalledTimes(1)
     expect(h.dispatchWebhookEvent).toHaveBeenCalledTimes(1)
+    // Lead-source capture and auto-routing run once, after the AI's turn.
+    expect(h.captureAcquisition).toHaveBeenCalledTimes(1)
+    expect(h.autoRouteIfNeeded).toHaveBeenCalledTimes(1)
+    expect(h.autoRouteIfNeeded.mock.invocationCallOrder[0]).toBeGreaterThan(
+      h.dispatchInboundToAiReply.mock.invocationCallOrder[0] ?? 0
+    )
   })
 
   it('a replayed delivery is a no-op: no unread bump, no fan-out', async () => {
@@ -464,6 +480,8 @@ describe('inbound webhook: idempotent insert (#367)', () => {
     expect(h.dispatchInboundToFlows).not.toHaveBeenCalled()
     expect(h.runAutomationsForTrigger).not.toHaveBeenCalled()
     expect(h.dispatchInboundToAiReply).not.toHaveBeenCalled()
+    expect(h.captureAcquisition).not.toHaveBeenCalled()
+    expect(h.autoRouteIfNeeded).not.toHaveBeenCalled()
     expect(h.dispatchWebhookEvent).not.toHaveBeenCalled()
   })
 })
