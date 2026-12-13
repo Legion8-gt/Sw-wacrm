@@ -20,6 +20,10 @@ Authorization: Bearer wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 Keys are **account-scoped**: a key acts on exactly one account, the
 one it was created in. There is no cross-account access.
 
+The API also accepts a signed-in person's Supabase access token in the
+same header (for the mobile app). Scopes then follow the person's role.
+See [mobile-app.md](./mobile-app.md).
+
 ### Creating a key
 
 In the dashboard: **Settings → API keys → New API key**. Only
