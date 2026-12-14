@@ -181,6 +181,8 @@ API config, and production deploy — lives at
 **[wacrm.tech/docs](https://wacrm.tech/docs?utm_source=github&utm_medium=readme)**.
 
 Key pages:
+- [Goal produk (Bahasa Indonesia)](./docs/goal.md) — tujuan fork ini,
+  fitur yang sudah jadi, yang belum, dan prinsip pengembangannya
 - [Getting started](https://wacrm.tech/docs/getting-started?utm_source=github&utm_medium=readme)
 - [Supabase setup](https://wacrm.tech/docs/supabase-setup?utm_source=github&utm_medium=readme)
 - [WhatsApp setup](https://wacrm.tech/docs/whatsapp-setup?utm_source=github&utm_medium=readme)
