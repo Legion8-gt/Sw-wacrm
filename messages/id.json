@@ -392,7 +392,8 @@
       "noConversations": "Tidak ada percakapan",
       "noMessagesYet": "Belum ada pesan",
       "unknown": "Tidak diketahui",
-      "newMessage": "Pesan baru"
+      "newMessage": "Pesan baru",
+      "allChannels": "Semua channel"
     },
     "messageThread": {
       "backToConversations": "Kembali ke percakapan",
@@ -2125,7 +2126,8 @@
       "billing": "Saldo broadcast",
       "inbox": "Inbox",
       "members": "Anggota tim",
-      "api": "API key"
+      "api": "API key",
+      "channels": "Channel"
     },
     "groups": {
       "account": "Akun",
@@ -3385,6 +3387,102 @@
       "legendClosed": "Ditutup di periode ini",
       "legendOpen": "Terbuka sekarang",
       "empty": "Belum ada chat yang ditugaskan ke tim."
+    }
+  },
+  "Channels": {
+    "names": {
+      "whatsapp": "WhatsApp",
+      "web": "Chat website",
+      "instagram": "DM Instagram",
+      "facebook": "Messenger",
+      "instagram_comment": "Komentar Instagram",
+      "facebook_comment": "Komentar Facebook",
+      "youtube_comment": "Komentar YouTube",
+      "tiktok": "TikTok"
+    },
+    "composer": {
+      "replyingOn": "Balasan dikirim lewat {channel}. Hanya teks.",
+      "publicReply": "Balasan tampil PUBLIK di bawah {channel}. Hanya teks."
+    },
+    "settings": {
+      "title": "Channel",
+      "description": "Satukan Instagram, Facebook, website, YouTube, dan TikTok di inbox yang sama dengan WhatsApp. Balasan pertama AI, pembagian chat, dan laporan berlaku di semua channel.",
+      "adminOnly": "Hanya admin akun yang bisa menghubungkan atau mengubah channel.",
+      "loadFailed": "Tidak bisa memuat channel",
+      "retry": "Coba lagi",
+      "saveFailed": "Tidak bisa menyimpan perubahan",
+      "addMore": "Hubungkan lagi",
+      "disconnect": "Putuskan",
+      "disconnectConfirm": "Putuskan {name}? Chat lama tetap ada di inbox, tapi pesan baru tidak masuk lagi.",
+      "disconnected": "Channel diputuskan",
+      "notConfigured": "Belum tersedia: key aplikasi {provider} di server belum diisi. Lihat docs/omnichannel.md (disiapkan sekali oleh pengelola CRM).",
+      "connectedToast": "{count, plural, other {# channel terhubung}}",
+      "conflictToast": "Sudah terhubung ke akun CRM lain, dilewati: {names}",
+      "errorHint": "Perlu dicek: {error}. Coba hubungkan ulang.",
+      "errors": {
+        "meta_not_configured": "Meta belum disiapkan di server ini.",
+        "youtube_not_configured": "YouTube belum disiapkan di server ini.",
+        "tiktok_not_configured": "TikTok belum disiapkan di server ini.",
+        "invalid_state": "Link login kedaluwarsa. Silakan coba lagi.",
+        "cancelled": "Koneksi dibatalkan.",
+        "no_pages": "Tidak ada Facebook Page yang dipilih. Pilih minimal satu Page di jendela Facebook.",
+        "no_youtube_channel": "Akun Google itu tidak punya channel YouTube.",
+        "already_connected": "Akun ini sudah terhubung ke akun CRM lain.",
+        "generic": "Gagal menghubungkan. Silakan coba lagi."
+      },
+      "types": {
+        "web": "Website",
+        "instagram": "Akun Instagram",
+        "facebook": "Facebook Page",
+        "youtube": "Channel YouTube",
+        "tiktok": "Akun TikTok"
+      },
+      "status": {
+        "active": "Aktif",
+        "error": "Perlu dicek",
+        "disconnected": "Terputus"
+      },
+      "toggles": {
+        "dm": "Pesan langsung (DM)",
+        "comments": "Komentar"
+      },
+      "meta": {
+        "title": "Instagram & Facebook",
+        "description": "DM dan komentar dari akun Instagram profesional dan Facebook Page Anda. Login dengan Facebook, lalu pilih Page yang mau dihubungkan.",
+        "connect": "Hubungkan Meta"
+      },
+      "youtube": {
+        "title": "YouTube",
+        "description": "Komentar di video Anda (YouTube tidak punya DM). Komentar baru dicek tiap beberapa menit; balasan tampil publik.",
+        "connect": "Hubungkan YouTube"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Komentar di video akun bisnis TikTok Anda, dicek tiap beberapa menit.",
+        "connect": "Hubungkan TikTok",
+        "limits": "DM TikTok butuh persetujuan terpisah dari TikTok dan belum tersedia di semua negara. Komentar bisa dipakai setelah aplikasi TikTok disetujui."
+      },
+      "web": {
+        "title": "Chat website",
+        "description": "Gelembung chat untuk website Anda. Pengunjung chat langsung ke inbox ini dan dapat balasan pertama AI yang sama.",
+        "create": "Buat widget",
+        "createFailed": "Tidak bisa membuat widget",
+        "step1": "Tempel kode ini di website Anda, tepat sebelum tag penutup body",
+        "step1Hint": "WordPress: pakai plugin seperti \"Insert Headers and Footers\" lalu tempel di bagian footer.",
+        "copy": "Salin",
+        "copied": "Tersalin",
+        "widgetTitle": "Judul",
+        "color": "Warna",
+        "greeting": "Sapaan",
+        "domains": "Website yang diizinkan (opsional)",
+        "domainsHint": "Kosongkan untuk mengizinkan semua website. Pisahkan dengan koma.",
+        "ask_name": "Tanya nama dulu",
+        "ask_phone": "Tanya nomor WhatsApp",
+        "ask_email": "Tanya email",
+        "active": "Widget aktif",
+        "save": "Simpan",
+        "saved": "Widget disimpan"
+      }
     }
   }
 }

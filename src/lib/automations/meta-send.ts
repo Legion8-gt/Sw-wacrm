@@ -1,3 +1,5 @@
+import { getConversationChannel } from '@/lib/channels/send'
+import { sendViaChannelIfNotWhatsApp } from '@/lib/channels/engine-route'
 import { sendTextMessage, sendTemplateMessage } from '@/lib/whatsapp/meta-api'
 import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive'
 import {
@@ -114,6 +116,21 @@ type SendInput =
 
 async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: string }> {
   const db = supabaseAdmin()
+
+  // Non-WhatsApp thread (migration 075): text goes out on its own
+  // channel; templates are a WhatsApp-only concept.
+  const channelInfo = await getConversationChannel(db, input.accountId, input.conversationId)
+  if (channelInfo && channelInfo.channel !== 'whatsapp') {
+    if (input.kind === 'template') {
+      throw new Error(`Templates can only be sent on WhatsApp (this chat is ${channelInfo.channel})`)
+    }
+    const other = await sendViaChannelIfNotWhatsApp({
+      accountId: input.accountId,
+      conversationId: input.conversationId,
+      text: input.text,
+    })
+    if (other) return other
+  }
 
   const recipient = await resolveEngineRecipient(db, input)
 
