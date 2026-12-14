@@ -25,6 +25,11 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { GatedButton } from "@/components/ui/gated-button";
 import { useCan } from "@/hooks/use-can";
+import { ChannelBadge } from "@/components/channels/channel-badge";
+import {
+  CONVERSATION_CHANNELS,
+  type ConversationChannel,
+} from "@/lib/channels/types";
 
 interface ConversationListProps {
   activeConversationId: string | null;
@@ -88,6 +93,9 @@ export function ConversationList({
   const [tags, setTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
+  // Channel filter (migration 075): null = every channel.
+  const [selectedChannel, setSelectedChannel] = useState<ConversationChannel | null>(null);
+  const tChannel = useTranslations("Channels.names");
 
   // Keep the latest callback in a ref so the fetch effect below can
   // have a stable, empty-dep identity. Previously the fetch useCallback
@@ -177,6 +185,10 @@ export function ConversationList({
   const filtered = useMemo(() => {
     let result = applyInboxFilter(conversations, filter, now);
 
+    if (selectedChannel) {
+      result = result.filter((c) => (c.channel ?? "whatsapp") === selectedChannel);
+    }
+
     // Contact-based filters (tags via OR logic, exact company match).
     if (selectedTagIds.length > 0 || selectedCompany !== null) {
       result = result.filter((c) =>
@@ -198,7 +210,15 @@ export function ConversationList({
     }
 
     return result;
-  }, [conversations, filter, now, search, selectedTagIds, selectedCompany]);
+  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, selectedChannel]);
+
+  // Only offer channels that actually have chats, so a WhatsApp-only
+  // account sees no extra control.
+  const channelsInUse = useMemo(() => {
+    const set = new Set<ConversationChannel>();
+    for (const c of conversations) set.add(c.channel ?? "whatsapp");
+    return CONVERSATION_CHANNELS.filter((ch) => set.has(ch));
+  }, [conversations]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -288,6 +308,46 @@ export function ConversationList({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {channelsInUse.length > 1 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
+                  selectedChannel
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {selectedChannel ? (
+                  <ChannelBadge channel={selectedChannel} size="xs" className="ring-0" />
+                ) : null}
+                {selectedChannel ? tChannel(selectedChannel) : t("allChannels")}
+                <ChevronDown className="h-3 w-3" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-56 border-border bg-popover">
+                <DropdownMenuItem
+                  onClick={() => setSelectedChannel(null)}
+                  className={cn("text-sm", !selectedChannel ? "text-primary" : "text-popover-foreground")}
+                >
+                  {t("allChannels")}
+                </DropdownMenuItem>
+                {channelsInUse.map((ch) => (
+                  <DropdownMenuItem
+                    key={ch}
+                    onClick={() => setSelectedChannel(ch)}
+                    className={cn(
+                      "gap-2 text-sm",
+                      selectedChannel === ch ? "text-primary" : "text-popover-foreground"
+                    )}
+                  >
+                    <ChannelBadge channel={ch} size="xs" className="ring-0" />
+                    {tChannel(ch)}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
 
           {tags.length > 0 && (
             <DropdownMenu>
@@ -465,7 +525,7 @@ function ConversationItem({
   const dateLocale = getDateLocale(useLocale());
   const contact = conversation.contact;
   const displayName = contact?.name || contact?.phone || t("unknown");
-  const initials = displayName.charAt(0).toUpperCase();
+  const initials = displayName.replace(/^@/, "").charAt(0).toUpperCase();
 
   const handleClick = useCallback(() => {
     onSelect(conversation);
@@ -486,8 +546,8 @@ function ConversationItem({
         isActive && "border-l-2 border-primary bg-muted/70"
       )}
     >
-      {/* Avatar */}
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
+      {/* Avatar, with the channel mark in the corner */}
+      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
         {contact?.avatar_url ? (
           <img
             src={contact.avatar_url}
@@ -497,6 +557,11 @@ function ConversationItem({
         ) : (
           initials
         )}
+        <ChannelBadge
+          channel={conversation.channel ?? "whatsapp"}
+          size="xs"
+          className="absolute -bottom-0.5 -right-0.5"
+        />
       </div>
 
       {/* Content */}

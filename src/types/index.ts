@@ -198,6 +198,9 @@ export interface Conversation {
   ai_autoreply_disabled?: boolean;
   ai_reply_count?: number;
   ai_handoff_summary?: string | null;
+  /** Where the thread lives (migration 075). Defaults to 'whatsapp'. */
+  channel?: import('@/lib/channels/types').ConversationChannel;
+  channel_id?: string | null;
 }
 
 // ============================================================
@@ -283,6 +286,8 @@ export interface Message {
   error_code?: number | null;
   error_title?: string | null;
   error_details?: string | null;
+  /** Platform context for non-WhatsApp channels (post id, permalink…). */
+  metadata?: Record<string, unknown> | null;
 }
 
 export type ReactionActor = 'customer' | 'agent';

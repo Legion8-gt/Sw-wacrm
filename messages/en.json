@@ -392,7 +392,8 @@
       "noConversations": "No conversations found",
       "noMessagesYet": "No messages yet",
       "unknown": "Unknown",
-      "newMessage": "New message"
+      "newMessage": "New message",
+      "allChannels": "All channels"
     },
     "messageThread": {
       "backToConversations": "Back to conversations",
@@ -2125,7 +2126,8 @@
       "billing": "Broadcast balance",
       "inbox": "Inbox",
       "members": "Team members",
-      "api": "API keys"
+      "api": "API keys",
+      "channels": "Channels"
     },
     "groups": {
       "account": "Account",
@@ -3385,6 +3387,102 @@
       "legendClosed": "Closed in period",
       "legendOpen": "Open now",
       "empty": "No chats assigned to the team yet."
+    }
+  },
+  "Channels": {
+    "names": {
+      "whatsapp": "WhatsApp",
+      "web": "Web chat",
+      "instagram": "Instagram DM",
+      "facebook": "Messenger",
+      "instagram_comment": "Instagram comment",
+      "facebook_comment": "Facebook comment",
+      "youtube_comment": "YouTube comment",
+      "tiktok": "TikTok"
+    },
+    "composer": {
+      "replyingOn": "Your reply is sent on {channel}. Text only.",
+      "publicReply": "Your reply is posted PUBLICLY under the {channel}. Text only."
+    },
+    "settings": {
+      "title": "Channels",
+      "description": "Bring Instagram, Facebook, your website, YouTube and TikTok into the same inbox as WhatsApp. AI first reply, routing and reports work on every channel.",
+      "adminOnly": "Only account admins can connect or change channels.",
+      "loadFailed": "Couldn't load channels",
+      "retry": "Retry",
+      "saveFailed": "Couldn't save the change",
+      "addMore": "Connect another",
+      "disconnect": "Disconnect",
+      "disconnectConfirm": "Disconnect {name}? Existing chats stay in the inbox, but new messages stop arriving.",
+      "disconnected": "Channel disconnected",
+      "notConfigured": "Not available yet: the server's {provider} app keys are not set. See docs/omnichannel.md (one-time setup by whoever runs this CRM).",
+      "connectedToast": "{count, plural, one {# channel connected} other {# channels connected}}",
+      "conflictToast": "Already connected to another CRM account, skipped: {names}",
+      "errorHint": "Needs attention: {error}. Try connecting again.",
+      "errors": {
+        "meta_not_configured": "Meta isn't set up on this server yet.",
+        "youtube_not_configured": "YouTube isn't set up on this server yet.",
+        "tiktok_not_configured": "TikTok isn't set up on this server yet.",
+        "invalid_state": "The login link expired. Please try again.",
+        "cancelled": "Connection cancelled.",
+        "no_pages": "No Facebook Page was shared. Pick at least one Page in the Facebook window.",
+        "no_youtube_channel": "That Google account has no YouTube channel.",
+        "already_connected": "This account is already connected to another CRM account.",
+        "generic": "Couldn't connect. Please try again."
+      },
+      "types": {
+        "web": "Website",
+        "instagram": "Instagram account",
+        "facebook": "Facebook Page",
+        "youtube": "YouTube channel",
+        "tiktok": "TikTok account"
+      },
+      "status": {
+        "active": "Active",
+        "error": "Needs attention",
+        "disconnected": "Disconnected"
+      },
+      "toggles": {
+        "dm": "Direct messages",
+        "comments": "Comments"
+      },
+      "meta": {
+        "title": "Instagram & Facebook",
+        "description": "DMs and comments from your Instagram professional account and Facebook Page. Log in with Facebook and pick the Pages to connect.",
+        "connect": "Connect Meta"
+      },
+      "youtube": {
+        "title": "YouTube",
+        "description": "Comments on your videos (YouTube has no DMs). New comments are checked every few minutes; replies are posted publicly.",
+        "connect": "Connect YouTube"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "description": "Comments on your TikTok business videos, checked every few minutes.",
+        "connect": "Connect TikTok",
+        "limits": "TikTok DMs need separate approval from TikTok and aren't available in every country. Comments work once the TikTok app is approved."
+      },
+      "web": {
+        "title": "Website chat",
+        "description": "A chat bubble for your website. Visitors chat with you here and get the same AI first reply.",
+        "create": "Create widget",
+        "createFailed": "Couldn't create the widget",
+        "step1": "Paste this code into your website, just before the closing body tag",
+        "step1Hint": "WordPress: use a plugin like \"Insert Headers and Footers\" and paste it in the footer.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "widgetTitle": "Title",
+        "color": "Colour",
+        "greeting": "Greeting",
+        "domains": "Allowed websites (optional)",
+        "domainsHint": "Leave empty to allow any website. Separate with commas.",
+        "ask_name": "Ask name first",
+        "ask_phone": "Ask WhatsApp number",
+        "ask_email": "Ask email",
+        "active": "Widget on",
+        "save": "Save",
+        "saved": "Widget saved"
+      }
     }
   }
 }

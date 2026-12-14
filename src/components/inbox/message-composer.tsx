@@ -1,5 +1,6 @@
 "use client";
 
+import { isCommentChannel, type ConversationChannel } from "@/lib/channels/types";
 import {
   useState,
   useRef,
@@ -112,6 +113,8 @@ interface MediaDraft {
 interface MessageComposerProps {
   conversationId: string;
   sessionExpired: boolean;
+  /** Thread channel (migration 075). Non-WhatsApp threads are text-only. */
+  channel?: ConversationChannel;
   onSend: (text: string, replyToId?: string) => void;
   onSendMedia: (payload: SendMediaPayload) => void;
   onSendInteractive: (payload: InteractiveMessagePayload, replyToId?: string) => void;
@@ -134,6 +137,7 @@ const OPUS_ENCODER_PATH = "/opus/encoderWorker.min.js";
 export function MessageComposer({
   conversationId,
   sessionExpired,
+  channel = "whatsapp",
   onSend,
   onSendMedia,
   onSendInteractive,
@@ -142,6 +146,11 @@ export function MessageComposer({
   onClearReply,
 }: MessageComposerProps) {
   const t = useTranslations("Inbox.composer");
+  const tCh = useTranslations("Channels");
+  // Media, interactive menus and templates are WhatsApp features; other
+  // channels get plain text replies (quick replies + AI draft still work).
+  const isWhatsApp = channel === "whatsapp";
+  const isComment = isCommentChannel(channel);
   const tGate = useTranslations("GatedButton");
 
   const [text, setText] = useState("");
@@ -652,6 +661,7 @@ export function MessageComposer({
               the full width; on sm+ it sits inline before the textarea. */}
           <div className="order-2 flex basis-full items-end gap-2 sm:order-1 sm:basis-auto">
           {/* Attach menu — photo / video / document / voice. */}
+          {isWhatsApp && (
           <DropdownMenu>
             <DropdownMenuTrigger
               disabled={inputsDisabled || busy}
@@ -689,6 +699,7 @@ export function MessageComposer({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          )}
 
           {/* + menu — interactive messages + quick replies. Gated on the
               24h window like free-form text (interactive requires it). */}
@@ -707,10 +718,12 @@ export function MessageComposer({
               <Plus className="h-4 w-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="border-border bg-popover">
+              {isWhatsApp && (
               <DropdownMenuItem onClick={() => openInteractiveBuilder()}>
                 <MessageSquareDashed className="mr-2 h-4 w-4" />
                 {t("interactiveMessage")}
               </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={() => setQuickReplyOpen(true)}>
                 <Zap className="mr-2 h-4 w-4" />
                 {t("quickReplies")}
@@ -718,6 +731,7 @@ export function MessageComposer({
             </DropdownMenuContent>
           </DropdownMenu>
 
+          {isWhatsApp && (
           <GatedButton
             variant="ghost"
             size="sm"
@@ -729,6 +743,7 @@ export function MessageComposer({
           >
             <LayoutTemplate className="h-4 w-4" />
           </GatedButton>
+          )}
 
           <GatedButton
             variant="ghost"
@@ -790,7 +805,11 @@ export function MessageComposer({
           under the textarea left edge. */}
       {!draft && !recording && (
         <p className="mt-1 pl-1 text-[10px] text-muted-foreground sm:pl-[5.5rem]">
-          {t("draftHint")}
+          {isWhatsApp
+            ? t("draftHint")
+            : isComment
+              ? tCh("composer.publicReply", { channel: tCh(`names.${channel}`) })
+              : tCh("composer.replyingOn", { channel: tCh(`names.${channel}`) })}
         </p>
       )}
 

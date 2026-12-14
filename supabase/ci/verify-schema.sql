@@ -247,6 +247,16 @@ BEGIN
     RAISE EXCEPTION 'normalize_storage_media_urls triggers are missing — migration 069 did not apply';
   END IF;
 
+  -- Omnichannel inbox (075).
+  IF to_regclass('public.channels') IS NULL
+     OR to_regclass('public.contact_identities') IS NULL THEN
+    RAISE EXCEPTION 'channels / contact_identities are missing — migration 075 did not apply';
+  END IF;
+  IF to_regclass('public.idx_conversations_account_contact_channel') IS NULL
+     OR to_regclass('public.idx_conversations_account_contact') IS NOT NULL THEN
+    RAISE EXCEPTION 'conversation uniqueness is not per channel — migration 075 did not apply';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;

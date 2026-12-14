@@ -36,6 +36,7 @@ import {
 } from '@/lib/whatsapp/interactive';
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
+import { ChannelSendError, sendChannelText } from '@/lib/channels/send';
 import {
   phoneVariants,
   isRecipientNotAllowedError,
@@ -237,6 +238,36 @@ export async function sendMessageToConversation(
   }
 
   const contact = conversation.contact;
+
+  // Omnichannel (migration 075): Instagram, Facebook, web chat, YouTube
+  // and TikTok threads are answered on their own platform. Text only —
+  // templates, interactive menus and media are WhatsApp features.
+  if (conversation.channel && conversation.channel !== 'whatsapp') {
+    if (messageType !== 'text') {
+      throw new SendMessageError(
+        'unsupported_for_channel',
+        'Only text replies are supported on this channel',
+        400
+      );
+    }
+    try {
+      const sent = await sendChannelText(db, supabaseAdmin(), {
+        accountId,
+        conversationId,
+        text: contentText ?? '',
+        senderType: 'agent',
+        senderId: senderId ?? null,
+        replyToMessageId: replyToMessageId ?? null,
+      });
+      await pauseActiveFlowRun(accountId, contact.id);
+      return { messageId: sent.messageId, whatsappMessageId: sent.externalId };
+    } catch (err) {
+      if (err instanceof ChannelSendError) {
+        throw new SendMessageError(err.code, err.message, err.status);
+      }
+      throw err;
+    }
+  }
 
   // A contact is addressable by phone number OR by business-scoped user
   // ID. Meta withholds the phone number for a customer who has adopted
@@ -528,6 +559,15 @@ export async function sendMessageToConversation(
     .eq('id', conversationId)
     .eq('account_id', accountId);
 
+  await pauseActiveFlowRun(accountId, contact.id);
+
+  return { messageId: messageRecord.id, whatsappMessageId: waMessageId };
+}
+
+/**
+ * Pause any active Flow run for this contact when an agent replies.
+ */
+async function pauseActiveFlowRun(accountId: string, contactId: string): Promise<void> {
   // Pause any active Flow run for this contact — the agent stepping in
   // is the strongest "yield, human is here" signal. Best-effort.
   try {
@@ -539,7 +579,7 @@ export async function sendMessageToConversation(
         end_reason: 'agent_replied',
       })
       .eq('account_id', accountId)
-      .eq('contact_id', contact.id)
+      .eq('contact_id', contactId)
       .eq('status', 'active');
     if (pauseErr) {
       console.error('[flows] pause-on-agent-send failed:', pauseErr.message);
@@ -550,6 +590,4 @@ export async function sendMessageToConversation(
       err instanceof Error ? err.message : err
     );
   }
-
-  return { messageId: messageRecord.id, whatsappMessageId: waMessageId };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ChannelBadge } from "@/components/channels/channel-badge";
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -293,7 +294,14 @@ export function MessageThread({
   }, [profilesVersion]);
 
   // 24-hour session timer
+  const channel = conversation?.channel ?? "whatsapp";
+  // Only WhatsApp and Meta DMs (Instagram / Messenger) have a 24-hour
+  // reply window. Comments and web chat can be answered any time.
+  const hasReplyWindow =
+    channel === "whatsapp" || channel === "instagram" || channel === "facebook";
+
   const sessionInfo = useMemo(() => {
+    if (!hasReplyWindow) return { expired: false, remaining: "" };
     if (!messages.length) return { expired: false, remaining: "" };
 
     // Find last customer message
@@ -317,7 +325,7 @@ export function MessageThread({
         : tTimer("xmRemaining", { minutes: Math.floor(hoursLeft * 60) });
 
     return { expired, remaining };
-  }, [messages, tTimer]);
+  }, [messages, tTimer, hasReplyWindow]);
 
   // Store latest callback in a ref so fetchMessages doesn't need to
   // depend on `onMessagesLoaded` — otherwise parent re-renders cause
@@ -1026,8 +1034,13 @@ export function MessageThread({
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
-            {displayName.charAt(0).toUpperCase()}
+          <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
+            {displayName.replace(/^@/, "").charAt(0).toUpperCase()}
+            <ChannelBadge
+              channel={channel}
+              size="xs"
+              className="absolute -bottom-0.5 -right-0.5"
+            />
           </div>
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
@@ -1037,6 +1050,7 @@ export function MessageThread({
           </div>
           {/* Session timer badge — hidden on the narrowest phones so
               the name + back arrow keep their room. */}
+          {hasReplyWindow && (
           <Badge
             variant="outline"
             className={cn(
@@ -1047,6 +1061,7 @@ export function MessageThread({
             <Clock className="h-3 w-3" />
             {sessionInfo.remaining}
           </Badge>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -1299,6 +1314,7 @@ export function MessageThread({
       <MessageComposer
         conversationId={conversation.id}
         sessionExpired={sessionInfo.expired}
+        channel={channel}
         onSend={handleSend}
         onSendMedia={handleSendMedia}
         onSendInteractive={handleSendInteractive}

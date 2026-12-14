@@ -17,6 +17,7 @@ import {
 } from '@/lib/whatsapp/engine-send'
 import { supabaseAdmin } from './admin-client'
 import { getT } from '@/lib/i18n/translate'
+import { menuAsText, sendViaChannelIfNotWhatsApp } from '@/lib/channels/engine-route'
 
 const t = getT('LibErrors')
 
@@ -117,6 +118,13 @@ interface SendTextEngineArgs {
 export async function engineSendText(
   args: SendTextEngineArgs,
 ): Promise<{ whatsapp_message_id: string }> {
+  const other = await sendViaChannelIfNotWhatsApp({
+    accountId: args.accountId,
+    conversationId: args.conversationId,
+    text: args.text,
+    aiGenerated: args.aiGenerated,
+  })
+  if (other) return other
   return engineSendBase(
     args,
     ({ phoneNumberId, accessToken }, phone) =>
@@ -163,6 +171,12 @@ interface SendMediaEngineArgs {
 export async function engineSendMedia(
   args: SendMediaEngineArgs,
 ): Promise<{ whatsapp_message_id: string }> {
+  const other = await sendViaChannelIfNotWhatsApp({
+    accountId: args.accountId,
+    conversationId: args.conversationId,
+    text: [args.caption?.trim(), args.link].filter(Boolean).join('\n'),
+  })
+  if (other) return other
   return engineSendBase(
     args,
     ({ phoneNumberId, accessToken }, phone) =>
@@ -250,6 +264,16 @@ type SendInput =
 async function sendInteractiveViaMeta(
   input: SendInput,
 ): Promise<{ whatsapp_message_id: string }> {
+  const options =
+    input.kind === 'buttons'
+      ? input.buttons.map((b) => b.title)
+      : input.sections.flatMap((sec) => sec.rows.map((r) => r.title))
+  const other = await sendViaChannelIfNotWhatsApp({
+    accountId: input.accountId,
+    conversationId: input.conversationId,
+    text: menuAsText(input.bodyText, options),
+  })
+  if (other) return other
   return engineSendBase(
     input,
     ({ phoneNumberId, accessToken }, phone) => {

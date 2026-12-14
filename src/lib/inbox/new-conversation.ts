@@ -39,6 +39,9 @@ export async function findContactConversationId(
     .select("id")
     .eq("account_id", accountId)
     .eq("contact_id", contactId)
+    // New conversations are started on WhatsApp; other channels only
+    // open when the customer writes first (migration 075).
+    .eq("channel", "whatsapp")
     .maybeSingle();
   if (error) throw new Error(error.message);
   return (data?.id as string | undefined) ?? null;
