@@ -126,6 +126,10 @@ in `.env.local`
 Prefer containers? See [docs/docker.md](./docs/docker.md) for the
 Dockerfile + Docker Compose setup.
 
+Everything on your own VPS (app **and** self-hosted Supabase, HTTPS,
+cron, nightly backups) with one command:
+[deploy/vps/PANDUAN.md](./deploy/vps/PANDUAN.md) (`./deploy/vps/crm install`).
+
 ## 🚀 Deploy on Hostinger (recommended)
 
 <p align="center">

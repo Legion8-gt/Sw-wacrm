@@ -1,0 +1,28 @@
+# Caddy gets and renews the HTTPS certificate for CRM_DOMAIN
+# automatically (Let's Encrypt). Ports 80 and 443 must be open and the
+# domain's A record must point at this VPS.
+
+{$CRM_DOMAIN} {
+	# Your email for Let's Encrypt (ACME_EMAIL), or `internal` for a
+	# self-signed certificate when testing without a real domain.
+	tls {$CADDY_TLS}
+
+	# Supabase APIs (login, database REST, realtime, file storage).
+	@supabase path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /graphql/v1 /graphql/v1/*
+	handle @supabase {
+		reverse_proxy api-gw:8000
+	}
+
+	# Everything else is the CRM app, including the WhatsApp / Meta
+	# webhooks (/api/whatsapp/webhook, /api/channels/meta/webhook).
+	handle {
+		encode zstd gzip
+		reverse_proxy app:3000 {
+			# The app reads the client IP from this header
+			# (TRUSTED_CLIENT_IP_HEADER=x-real-ip) for rate limits.
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	header -Server
+}

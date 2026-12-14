@@ -1,0 +1,209 @@
+# CRM on one VPS: self-hosted Supabase + the Next.js app + Caddy (HTTPS).
+#
+# This file is layered on top of the official Supabase self-hosting
+# compose file (`docker-compose.yml` in this folder, downloaded by
+# install.sh at a pinned commit). Both are picked up automatically via
+# COMPOSE_FILE in `.env`, so a plain `docker compose up -d` from this
+# folder starts everything. Use the `./crm` helper for day-to-day work.
+#
+# Everything is served from ONE domain (CRM_DOMAIN):
+#   https://CRM_DOMAIN/auth/v1, /rest/v1, /realtime/v1, /storage/v1 -> Supabase
+#   https://CRM_DOMAIN/*                                            -> the CRM app
+# Only Caddy publishes ports (80/443). The database, Supabase gateway
+# and Studio are never reachable from the internet.
+
+name: crm
+
+services:
+  # ---------------------------------------------------------------
+  # Supabase adjustments for a small single VPS
+  # ---------------------------------------------------------------
+
+  # The gateway is only reached through Caddy on the internal network.
+  api-gw:
+    ports: !reset []
+
+  # Studio (database admin UI) listens on the VPS loopback only. Open it
+  # from your laptop with an SSH tunnel: `./crm studio` prints the command.
+  studio:
+    ports:
+      - '127.0.0.1:${STUDIO_LOCAL_PORT:-54323}:3000'
+
+  # Not used by the CRM. Kept off to save RAM and, for the pooler, to
+  # avoid publishing Postgres on a public port. Turn one back on with e.g.
+  # COMPOSE_PROFILES=functions in .env.
+  supavisor:
+    profiles: ['pooler']
+  functions:
+    profiles: ['functions']
+  imgproxy:
+    profiles: ['imgproxy']
+
+  # Uploaded/received media (chat-media, avatars, flow-media buckets).
+  # The CRM never asks for resized images, so imgproxy isn't needed.
+  storage:
+    depends_on: !override
+      db:
+        condition: service_healthy
+    environment:
+      ENABLE_IMAGE_TRANSFORMATION: 'false'
+      FILE_SIZE_LIMIT: ${STORAGE_FILE_SIZE_LIMIT:-52428800}
+
+  # ---------------------------------------------------------------
+  # The CRM app (built from the repository root)
+  # ---------------------------------------------------------------
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      # NEXT_PUBLIC_* values are baked in at build time: `./crm update`
+      # rebuilds after you change CRM_DOMAIN or NEXT_PUBLIC_APP_LOCALE.
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_PUBLIC_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
+        NEXT_PUBLIC_SITE_URL: ${SUPABASE_PUBLIC_URL}
+        NEXT_PUBLIC_APP_LOCALE: ${NEXT_PUBLIC_APP_LOCALE:-id}
+    image: crm-app:latest
+    container_name: crm-app
+    restart: unless-stopped
+    depends_on:
+      api-gw:
+        condition: service_healthy
+    # Server-side code calls Supabase at https://CRM_DOMAIN. Inside
+    # Docker that name resolves to the caddy container (network alias
+    # below), so the hop never leaves the VPS.
+    environment:
+      PORT: 3000
+      NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_PUBLIC_URL}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
+      NEXT_PUBLIC_SITE_URL: ${SUPABASE_PUBLIC_URL}
+      NEXT_PUBLIC_APP_LOCALE: ${NEXT_PUBLIC_APP_LOCALE:-id}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      ENCRYPTION_KEYS: ${ENCRYPTION_KEYS:-}
+      AUTOMATION_CRON_SECRET: ${AUTOMATION_CRON_SECRET}
+      CHANNELS_STATE_SECRET: ${CHANNELS_STATE_SECRET:-}
+      # Caddy overwrites X-Real-IP with the real client address.
+      TRUSTED_CLIENT_IP_HEADER: x-real-ip
+      ALLOWED_INVITE_HOSTS: ${CRM_DOMAIN}
+      # WhatsApp / Meta
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_APP_ID: ${META_APP_ID:-}
+      META_API_VERSION: ${META_API_VERSION:-}
+      META_CHANNELS_APP_SECRET: ${META_CHANNELS_APP_SECRET:-}
+      META_CHANNELS_VERIFY_TOKEN: ${META_CHANNELS_VERIFY_TOKEN:-}
+      # YouTube / TikTok comments
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      TIKTOK_APP_ID: ${TIKTOK_APP_ID:-}
+      TIKTOK_APP_SECRET: ${TIKTOK_APP_SECRET:-}
+      # Broadcast balance
+      BILLING_MODE: ${BILLING_MODE:-off}
+      BILLING_CURRENCY: ${BILLING_CURRENCY:-IDR}
+      BILLING_MARKUP_PERCENT: ${BILLING_MARKUP_PERCENT:-0}
+      XENDIT_SECRET_KEY: ${XENDIT_SECRET_KEY:-}
+      XENDIT_CALLBACK_TOKEN: ${XENDIT_CALLBACK_TOKEN:-}
+      # Misc
+      API_ALLOW_USER_TOKENS: ${API_ALLOW_USER_TOKENS:-true}
+      AI_REQUEST_TIMEOUT_MS: ${AI_REQUEST_TIMEOUT_MS:-}
+      AI_CONTEXT_MESSAGE_LIMIT: ${AI_CONTEXT_MESSAGE_LIMIT:-}
+      AI_PROVIDER_ALLOWED_PRIVATE_HOSTS: ${AI_PROVIDER_ALLOWED_PRIVATE_HOSTS:-}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # ---------------------------------------------------------------
+  # HTTPS reverse proxy (automatic Let's Encrypt certificates)
+  # ---------------------------------------------------------------
+  caddy:
+    image: caddy:2
+    container_name: crm-caddy
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    depends_on:
+      api-gw:
+        condition: service_healthy
+    environment:
+      CRM_DOMAIN: ${CRM_DOMAIN}
+      CADDY_TLS: ${CADDY_TLS:-${ACME_EMAIL}}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        # The app reaches Supabase via https://CRM_DOMAIN; inside Docker
+        # that name points straight at Caddy.
+        aliases:
+          - ${CRM_DOMAIN}
+
+  # ---------------------------------------------------------------
+  # Scheduled jobs: automation/flow cron, YouTube/TikTok polling,
+  # nightly database + file backup. Also runs migrations on demand.
+  # ---------------------------------------------------------------
+  # Same image as the database, so psql/pg_dump match the server version.
+  # `./crm` keeps JOBS_IMAGE in step with the db image of docker-compose.yml.
+  jobs:
+    image: ${JOBS_IMAGE:-supabase/postgres:17.6.1.136}
+    container_name: crm-jobs
+    restart: unless-stopped
+    # The database image's own healthcheck doesn't apply here.
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &jobs-env
+      TZ: ${TZ:-Asia/Jakarta}
+      APP_URL: http://app:3000
+      AUTOMATION_CRON_SECRET: ${AUTOMATION_CRON_SECRET}
+      PGHOST: ${POSTGRES_HOST}
+      PGPORT: ${POSTGRES_PORT}
+      PGDATABASE: ${POSTGRES_DB}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      POLL_EVERY_MINUTES: ${POLL_EVERY_MINUTES:-3}
+    volumes:
+      - ../../supabase/migrations:/migrations:ro
+      - ./scripts:/scripts:ro
+      - ./backups:/backups
+      - ./volumes/storage:/storage
+    entrypoint: ['/bin/bash']
+    command: ['/scripts/jobs-entrypoint.sh']
+
+  # One-shot migration runner: `./crm migrate`.
+  migrate:
+    image: ${JOBS_IMAGE:-supabase/postgres:17.6.1.136}
+    profiles: ['tools']
+    depends_on:
+      db:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+      rest:
+        condition: service_healthy
+    environment: *jobs-env
+    volumes:
+      - ../../supabase/migrations:/migrations:ro
+      - ./scripts:/scripts:ro
+    entrypoint: ['/bin/bash']
+    command: ['/scripts/migrate.sh']
+
+volumes:
+  caddy_data:
+  caddy_config:

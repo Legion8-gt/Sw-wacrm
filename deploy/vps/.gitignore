@@ -1,0 +1,10 @@
+# Created on the VPS by ./crm install — never commit these.
+.env
+.env.*
+docker-compose.yml
+supabase.env.example
+.supabase-ref
+volumes/
+backups/
+*.tmp
+docker-compose.test.yml
