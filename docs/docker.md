@@ -6,6 +6,11 @@ runs as a non-root user) and a `docker-compose.yml` with a single
 (or self-hosted) Supabase project via env vars; no database container
 is included.
 
+> Want the database on the same server too? `deploy/vps/` runs the app,
+> a self-hosted Supabase stack, Caddy (automatic HTTPS), the cron jobs
+> and nightly backups on one VPS. See
+> [deploy/vps/PANDUAN.md](../deploy/vps/PANDUAN.md).
+
 ## Quick start
 
 1. Copy the env template and fill it in:
