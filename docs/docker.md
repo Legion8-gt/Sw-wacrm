@@ -130,6 +130,7 @@ app reads it from a header your proxy sets. Choose that header with
 - Nothing inside the container is scheduled. If you use automation
   Wait steps or flows, point an external scheduler at
   `GET /api/automations/cron` and `GET /api/flows/cron` on this
-  deployment, sending the shared secret in the `x-cron-secret` header
+  deployment (and `GET /api/webhooks/cron` every minute if you use
+  outbound webhooks, see docs/public-api.md), sending the shared secret in the `x-cron-secret` header
   (`AUTOMATION_CRON_SECRET`, see `.env.example`). Both return
   503 until that variable is set.
