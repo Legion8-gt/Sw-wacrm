@@ -21,6 +21,9 @@ export const API_SCOPES = [
   'conversations:read',
   'broadcasts:send',
   'webhooks:manage',
+  'pipelines:read',
+  'pipelines:write',
+  'reports:read',
 ] as const;
 
 export type ApiScope = (typeof API_SCOPES)[number];
@@ -34,6 +37,9 @@ export const SCOPE_DESCRIPTIONS: Record<ApiScope, string> = {
   'conversations:read': 'List and read conversations',
   'broadcasts:send': 'Launch broadcast campaigns',
   'webhooks:manage': 'Register and manage outbound event webhooks',
+  'pipelines:read': 'List pipelines, stages and deals',
+  'pipelines:write': 'Create deals and move them between stages',
+  'reports:read': 'Read agent performance and lead-source reports',
 };
 
 /** Type-narrow an unknown value into a valid `ApiScope`. */

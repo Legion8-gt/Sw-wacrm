@@ -6,17 +6,27 @@
 // so their capabilities come from their account role instead — the same
 // lines the dashboard draws:
 //
-//   viewer — read only
-//   agent  — read + send messages + edit contacts
-//   admin  — everything, including broadcasts and webhooks
+//   viewer — read only (no reports)
+//   agent  — read + send messages + edit contacts + move deals
+//   admin  — everything, including broadcasts, webhooks and reports
 //   owner  — same as admin
 // ============================================================
 
 import { API_SCOPES, type ApiScope } from '@/lib/api-keys/scopes';
 import type { AccountRole } from './roles';
 
-const READ: ApiScope[] = ['messages:read', 'contacts:read', 'conversations:read'];
-const AGENT: ApiScope[] = [...READ, 'messages:send', 'contacts:write'];
+const READ: ApiScope[] = [
+  'messages:read',
+  'contacts:read',
+  'conversations:read',
+  'pipelines:read',
+];
+const AGENT: ApiScope[] = [
+  ...READ,
+  'messages:send',
+  'contacts:write',
+  'pipelines:write',
+];
 
 export function scopesForRole(role: AccountRole): ApiScope[] {
   switch (role) {
