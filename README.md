@@ -188,6 +188,7 @@ Key pages:
 - [Deploy on Hostinger](https://wacrm.tech/docs/deployment-hostinger?utm_source=github&utm_medium=readme)
 - [Architecture](https://wacrm.tech/docs/architecture?utm_source=github&utm_medium=readme)
 - [Troubleshooting](https://wacrm.tech/docs/troubleshooting?utm_source=github&utm_medium=readme)
+- [Roles and what agents can see](./docs/agent-access.md)
 - [WhatsApp connection troubleshooting](./docs/whatsapp-connection-troubleshooting.md)
   — what each "Save Configuration" error means, and the Meta code /
   trace id to quote to Meta support

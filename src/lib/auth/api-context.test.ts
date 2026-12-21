@@ -11,16 +11,29 @@ import { __resetRateLimitForTests, RATE_LIMITS } from "@/lib/rate-limit";
 // mock exposes just those two paths.
 const getUser = vi.fn();
 const profileResult = vi.fn();
+const accountResult = vi.fn();
 vi.mock("@/lib/flows/admin-client", () => ({
   supabaseAdmin: () => ({
     __isMockAdminClient: true,
     auth: { getUser: (jwt: string) => getUser(jwt) },
-    from: () => ({
+    from: (table: string) => ({
       select: () => ({
-        eq: () => ({ maybeSingle: () => profileResult() }),
+        eq: () => ({
+          maybeSingle: () =>
+            table === "accounts" ? accountResult() : profileResult(),
+        }),
       }),
     }),
   }),
+}));
+
+// The user-scoped client for limited agents. Only its construction
+// matters here.
+const createClient = vi.fn<(...args: unknown[]) => unknown>(() => ({
+  __isUserClient: true,
+}));
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: (...args: unknown[]) => createClient(...args),
 }));
 
 // Mock the store so we control which row a hash resolves to.
@@ -61,6 +74,9 @@ beforeEach(() => {
   touchLastUsed.mockReset();
   getUser.mockReset();
   profileResult.mockReset();
+  accountResult.mockReset();
+  accountResult.mockResolvedValue({ data: { agent_visibility: "all" }, error: null });
+  createClient.mockClear();
   delete process.env.API_ALLOW_USER_TOKENS;
 });
 
@@ -214,6 +230,39 @@ describe("requireApiKey with a signed-in user's token (mobile)", () => {
     signedIn("admin");
     const ctx = await requireApiKey(reqWith(`Bearer ${JWT}`), "broadcasts:send");
     expect(ctx.role).toBe("admin");
+  });
+
+  it("gives a limited agent a client that acts as them", async () => {
+    signedIn("agent");
+    accountResult.mockResolvedValue({ data: { agent_visibility: "own" }, error: null });
+    const ctx = await requireApiKey(reqWith(`Bearer ${JWT}`));
+    expect(ctx.supabase).toEqual({ __isUserClient: true });
+    expect(createClient).toHaveBeenCalledTimes(1);
+    const options = createClient.mock.calls[0][2] as {
+      global: { headers: Record<string, string> };
+    };
+    expect(options.global.headers.Authorization).toBe(`Bearer ${JWT}`);
+  });
+
+  it("treats an unreadable visibility setting as limited", async () => {
+    signedIn("agent");
+    accountResult.mockResolvedValue({ data: null, error: null });
+    const ctx = await requireApiKey(reqWith(`Bearer ${JWT}`));
+    expect(ctx.supabase).toEqual({ __isUserClient: true });
+  });
+
+  it("keeps the service client when agents may see every chat", async () => {
+    signedIn("agent");
+    const ctx = await requireApiKey(reqWith(`Bearer ${JWT}`));
+    expect(ctx.supabase).toMatchObject({ __isMockAdminClient: true });
+    expect(createClient).not.toHaveBeenCalled();
+  });
+
+  it("never limits admins", async () => {
+    signedIn("admin");
+    accountResult.mockResolvedValue({ data: { agent_visibility: "own" }, error: null });
+    const ctx = await requireApiKey(reqWith(`Bearer ${JWT}`));
+    expect(ctx.supabase).toMatchObject({ __isMockAdminClient: true });
   });
 
   it("can be switched off with API_ALLOW_USER_TOKENS=false", async () => {

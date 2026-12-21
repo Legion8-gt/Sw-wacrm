@@ -2487,6 +2487,32 @@
       "payNow": "Pagar",
       "loadFailed": "No se pudo cargar el saldo.",
       "retry": "Reintentar"
+    },
+    "agentAccess": {
+      "title": "Qué pueden ver los agentes",
+      "description": "Elige qué chats, contactos y oportunidades puede abrir alguien con el rol Agente. Se aplica a la bandeja, contactos, pipeline, panel, informes y la app móvil.",
+      "options": {
+        "own": {
+          "name": "Solo sus chats",
+          "desc": "Los agentes solo ven los chats asignados a ellos, con sus contactos y oportunidades."
+        },
+        "own_and_unassigned": {
+          "name": "Sus chats + cola",
+          "desc": "Sus chats y los que no tienen asignación, para que puedan tomar chats nuevos."
+        },
+        "all": {
+          "name": "Todos los chats",
+          "desc": "Cada agente ve todos los chats de la cuenta."
+        }
+      },
+      "alwaysAll": "Propietarios, administradores y observadores siempre ven todo. El informe de un agente muestra solo sus propias cifras.",
+      "manualRoutingWarning": "La asignación automática está desactivada: los chats nuevos quedan sin asignar y los agentes no los verán hasta que un administrador los asigne. Actívala en Ajustes → Bandeja o elige \"Sus chats + cola\".",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "saveSuccess": "Acceso de agentes actualizado",
+      "saveFailed": "No se pudo guardar el acceso de agentes",
+      "loadFailed": "No se pudo cargar el acceso de agentes",
+      "adminOnly": "Solo los administradores pueden cambiar esto."
     }
   },
   "SignupPage": {

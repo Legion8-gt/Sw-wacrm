@@ -2487,6 +2487,32 @@
       "payNow": "Pagar",
       "loadFailed": "Não foi possível carregar o saldo.",
       "retry": "Tentar novamente"
+    },
+    "agentAccess": {
+      "title": "O que os atendentes podem ver",
+      "description": "Escolha quais conversas, contatos e negócios alguém com o papel Atendente pode abrir. Vale para caixa de entrada, contatos, pipeline, painel, relatórios e app móvel.",
+      "options": {
+        "own": {
+          "name": "Só as próprias conversas",
+          "desc": "Atendentes veem apenas as conversas atribuídas a eles, com os contatos e negócios ligados a elas."
+        },
+        "own_and_unassigned": {
+          "name": "Próprias + fila",
+          "desc": "As próprias conversas e as sem atribuição, para poderem pegar conversas novas."
+        },
+        "all": {
+          "name": "Todas as conversas",
+          "desc": "Todo atendente vê todas as conversas da conta."
+        }
+      },
+      "alwaysAll": "Proprietários, administradores e observadores sempre veem tudo. O relatório de um atendente mostra só os próprios números.",
+      "manualRoutingWarning": "A distribuição automática está desligada: conversas novas ficam sem atribuição e os atendentes não as veem até um administrador atribuí-las. Ligue-a em Configurações → Caixa de entrada ou escolha \"Próprias + fila\".",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "saveSuccess": "Acesso dos atendentes atualizado",
+      "saveFailed": "Não foi possível salvar o acesso dos atendentes",
+      "loadFailed": "Não foi possível carregar o acesso dos atendentes",
+      "adminOnly": "Só administradores da conta podem alterar isso."
     }
   },
   "SignupPage": {
