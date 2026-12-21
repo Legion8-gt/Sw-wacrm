@@ -5,8 +5,13 @@ scripts and automations — send messages, manage contacts, launch
 broadcasts — without going through the dashboard UI.
 
 > **Status:** stable. Authentication, scopes, rate limiting, the
-> messages / contacts / conversations / broadcasts endpoints, and
-> outbound event [webhooks](#webhooks) all ship now.
+> messages / contacts / conversations / broadcasts / pipelines / deals /
+> reports endpoints, and outbound event [webhooks](#webhooks) with
+> durable retries all ship now.
+>
+> **Machine-readable spec:** `GET /api/v1/openapi.json` (OpenAPI 3.1, no
+> key needed). Import it into Postman, Insomnia, Swagger UI, n8n or
+> Make, or generate a client from it.
 
 ## Authentication
 
@@ -54,6 +59,9 @@ it. Grant the minimum.
 | `conversations:read` | List and read conversations              |
 | `broadcasts:send`    | Launch broadcast campaigns               |
 | `webhooks:manage`    | Register and manage outbound webhooks    |
+| `pipelines:read`     | List pipelines, stages and deals         |
+| `pipelines:write`    | Create deals, move stages, mark won/lost |
+| `reports:read`       | Agent performance + lead-source reports  |
 
 A key with **no scopes** still authenticates and can call
 `GET /api/v1/me` — useful for verifying a key works.
@@ -310,6 +318,54 @@ Broadcast status + counts. Scope: `broadcasts:send`. `status` moves
 `sending` → `sent`; `delivered_count` / `read_count` keep climbing as
 Meta delivery webhooks arrive. `404` for another account's broadcast.
 
+### `GET /api/v1/tags`
+
+List the account's contact tags (`id`, `name`, `color`). Scope:
+`contacts:read`. Use the ids with `GET /api/v1/contacts?tag=`.
+
+### `GET /api/v1/pipelines`
+
+List pipelines, each with its `stages` in board order. Scope:
+`pipelines:read`.
+
+### `GET` / `POST /api/v1/deals`
+
+List deals newest first (scope `pipelines:read`, paginated). Filters:
+`?pipeline_id=`, `?stage_id=`, `?contact_id=`, `?status=open|won|lost`.
+
+Create a deal (scope `pipelines:write`):
+
+```bash
+curl -X POST https://your-crm.example.com/api/v1/deals \
+  -H "Authorization: Bearer wacrm_live_xxx" \
+  -H "Content-Type: application/json" \
+  -d '{ "pipeline_id": "…", "contact_id": "…", "title": "Paket A", "value": 1500000 }'
+```
+
+`stage_id` defaults to the pipeline's first stage and `currency` to the
+account currency. Optional: `status`, `notes`, `expected_close_date`
+(`YYYY-MM-DD`), `conversation_id`. Response `201` with the deal.
+
+### `GET` / `PATCH /api/v1/deals/{id}`
+
+Read one deal, or update it (scope `pipelines:write`): send only the
+fields to change, from `stage_id` (must be a stage of the deal's
+pipeline), `status` (`open` / `won` / `lost`), `title`, `value`,
+`currency`, `notes`, `expected_close_date`. Moving a deal fires
+`deal.stage_changed`; marking it won or lost fires `deal.won` /
+`deal.lost`.
+
+### `GET /api/v1/reports/agents` and `/api/v1/reports/attribution`
+
+The same numbers as the dashboard Reports page, for the last
+`?days=7|30|90` days (default 30). Scope `reports:read`.
+
+- `agents`: per agent — assigned, auto-routed, handoffs received,
+  closed, reopened, replies, response times — plus `ai` totals
+  (AI replies, conversations, handoffs, resolved without a human).
+- `attribution`: leads, won deals and revenue by `channels`, tracking
+  `links` and ad `campaigns`.
+
 ## Pagination
 
 Every list endpoint pages the same way. Request a page size with
@@ -342,6 +398,21 @@ things happen in your account. **Migration required:** apply
 | `message.received`       | An inbound message arrives from a contact         |
 | `message.status_updated` | A message you sent changed delivery status        |
 | `conversation.created`   | A new conversation is opened for a contact (by an inbound message or `POST /api/v1/messages`) |
+| `conversation.assigned`  | An agent is assigned, by hand or by auto-routing (`data.auto_routed`) |
+| `conversation.unassigned`| The assignee is removed                           |
+| `conversation.handed_off`| The AI assistant hands the chat to a human        |
+| `conversation.closed`    | A conversation is closed                          |
+| `conversation.reopened`  | A closed conversation is reopened                 |
+| `contact.created`        | A new contact is created (any source)             |
+| `deal.created`           | A deal is created                                 |
+| `deal.stage_changed`     | A deal moves to another stage                     |
+| `deal.won` / `deal.lost` | A deal is marked won / lost                       |
+| `broadcast.completed`    | A broadcast finishes sending (`sent` or `failed`) |
+
+The events added in migration 076 (from `conversation.assigned` down)
+are written by database triggers, so they fire however the change was
+made: dashboard, automation, routing or API. They go through the
+[durable outbox](#durable-delivery-outbox).
 
 ### Managing endpoints
 
@@ -385,7 +456,23 @@ delivery uuid you can dedupe on, and `data` varies by `event`:
 { "conversation_id": "…", "contact_id": "…" }
 // message.status_updated
 { "whatsapp_message_id": "wamid.…", "conversation_id": "…", "status": "delivered" }
+// conversation.assigned / unassigned / handed_off / closed / reopened
+{ "conversation_id": "…", "agent_id": "…", "actor_id": "…|null", "auto_routed": false, "details": {} }
+// contact.created
+{ "contact_id": "…", "phone": "+62…", "name": "…", "email": null, "company": null, "created_at": "…" }
+// deal.created / deal.won / deal.lost
+{ "deal_id": "…", "title": "…", "value": 1500000, "currency": "IDR", "status": "won",
+  "pipeline_id": "…", "stage_id": "…", "stage_name": "Nego", "contact_id": "…", "conversation_id": null }
+// deal.stage_changed: the deal fields above plus
+{ "previous_stage_id": "…", "previous_stage_name": "Baru" }
+// broadcast.completed
+{ "broadcast_id": "…", "name": "…", "status": "sent", "total_recipients": 120,
+  "sent_count": 118, "delivered_count": 90, "read_count": 40, "failed_count": 2 }
 ```
+
+`broadcast.completed` fires when sending ends; delivered / read counts
+keep climbing afterwards, so read `GET /api/v1/broadcasts/{id}` later
+for final numbers.
 
 Headers: `X-Wacrm-Event`, `X-Wacrm-Webhook-Id`, and `X-Wacrm-Signature`.
 
@@ -413,9 +500,25 @@ the same status may arrive more than once or out of order; **dedupe on
 `id` and don't assume ordering**. Each consecutive failure increments
 `failure_count`; after enough consecutive failures the endpoint is
 auto-disabled (`is_active: false`) — re-enable it with `PATCH` (which
-resets the counter). Durable retry-with-backoff (a delivery queue) is a
-future enhancement; today, treat missed deliveries as possible and
-reconcile with the read endpoints when it matters.
+resets the counter). The three original events (`message.received`,
+`message.status_updated`, `conversation.created`) are still sent live,
+once; every newer event uses the outbox below.
+
+### Durable delivery (outbox)
+
+Events from migration 076 are queued in `webhook_outbox`, one row per
+subscribed endpoint, and sent by a cron route:
+
+```bash
+# every minute
+curl -H "x-cron-secret: $AUTOMATION_CRON_SECRET" https://your-crm.example.com/api/webhooks/cron
+```
+
+A failed delivery is retried after 1, 5, 30, 120, 360 and 720 minutes
+(7 attempts in total), then marked `failed`. The payload `id` is the
+**event id**: identical across retries and across your endpoints, so
+dedupe on it. Delivered rows are pruned after 30 days. Without the
+cron, these events queue up but are not sent.
 
 **Target restrictions (SSRF).** The `url` must be `https://` and must
 resolve to a public address — requests to `localhost`, private/RFC1918
@@ -424,8 +527,7 @@ internal targets are refused at delivery time.
 
 ## Roadmap
 
-The public API now covers messaging, contacts, conversations,
-broadcasts, and outbound webhooks — the full scope of
-[#245](https://github.com/ArnasDon/wacrm/issues/245). Future ideas
-(deals/pipelines, templates, flows, a delivery queue for webhooks) are
-not yet scheduled.
+The public API covers messaging, contacts, tags, conversations,
+broadcasts, pipelines and deals, reports, and outbound webhooks with a
+durable outbox. Not yet scheduled: templates, flows, and a settings
+screen for the webhook delivery log.

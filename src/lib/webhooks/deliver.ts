@@ -34,10 +34,16 @@ export const DELIVERY_TIMEOUT_MS = 5000;
 /** Auto-disable an endpoint after this many consecutive failures. */
 export const MAX_CONSECUTIVE_FAILURES = 15;
 
-interface EndpointRow {
+export interface EndpointRow {
   id: string;
   url: string;
   secret: string;
+}
+
+/** Outcome of one signed POST, used by the outbox to schedule retries. */
+export interface DeliveryResult {
+  ok: boolean;
+  error?: string;
 }
 
 /**
@@ -84,20 +90,26 @@ export async function dispatchWebhookEvent(
   }
 }
 
-async function deliverOne(
+/**
+ * Sign `payload` and POST it to one endpoint. Never throws. Updates
+ * the endpoint's failure streak either way. Exported for the durable
+ * outbox (src/lib/webhooks/outbox.ts), which reuses the exact same
+ * SSRF guard, signature and headers.
+ */
+export async function deliverOne(
   db: SupabaseClient,
   row: EndpointRow,
   event: WebhookEvent,
   payload: string,
   tsSeconds: number
-): Promise<void> {
+): Promise<DeliveryResult> {
   // SSRF guard: refuse to POST to a host that resolves to a private /
   // loopback / link-local address. Counts as a failure so a
   // misconfigured internal URL surfaces and eventually auto-disables.
   if (!(await isDeliverableUrl(row.url))) {
     console.warn('[webhooks] refusing non-public delivery target for', row.id);
     await recordFailure(db, row);
-    return;
+    return { ok: false, error: 'destination is not a public address' };
   }
 
   let secret: string;
@@ -108,7 +120,7 @@ async function deliverOne(
     // signature — count it as a failure so it eventually auto-disables.
     console.error('[webhooks] secret decrypt failed for', row.id, err);
     await recordFailure(db, row);
-    return;
+    return { ok: false, error: 'signing secret could not be decrypted' };
   }
 
   try {
@@ -134,16 +146,19 @@ async function deliverOne(
       .from('webhook_endpoints')
       .update({ failure_count: 0, last_delivery_at: new Date().toISOString() })
       .eq('id', row.id);
+    return { ok: true };
   } catch (err) {
-    console.warn(
-      `[webhooks] delivery to ${row.id} failed:`,
-      err instanceof Error ? err.message : err
-    );
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`[webhooks] delivery to ${row.id} failed:`, message);
     await recordFailure(db, row);
+    return { ok: false, error: message.slice(0, 500) };
   }
 }
 
-async function recordFailure(db: SupabaseClient, row: EndpointRow): Promise<void> {
+async function recordFailure(
+  db: SupabaseClient,
+  row: EndpointRow
+): Promise<void> {
   // Atomic increment (+ auto-disable at the threshold) via a SQL
   // function — a read-modify-write here would lose increments when two
   // deliveries to the same endpoint run concurrently (e.g.
@@ -154,6 +169,10 @@ async function recordFailure(db: SupabaseClient, row: EndpointRow): Promise<void
     max_failures: MAX_CONSECUTIVE_FAILURES,
   });
   if (error) {
-    console.error('[webhooks] record_webhook_failure failed for', row.id, error);
+    console.error(
+      '[webhooks] record_webhook_failure failed for',
+      row.id,
+      error
+    );
   }
 }

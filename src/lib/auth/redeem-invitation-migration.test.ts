@@ -14,6 +14,9 @@ const tablesWithoutDomainData = new Set([
   "account_invitations",
   "member_presence",
   "pending_message_statuses",
+  // Delivery log for webhook_endpoints (checked itself); rows cannot
+  // exist without an endpoint in the same account.
+  "webhook_outbox",
 ]);
 
 function accountScopedTables(): Set<string> {
