@@ -44,6 +44,10 @@ account and role, and grants scopes by role:
 `GET /api/v1/me` returns `auth: "user_session"` and the user's id, role
 and scopes, so the app can hide actions the person can't take.
 
+An agent whose account limits agents to their own chats sees the same
+chats, contacts and deals as on the web: their requests run as the user,
+so the database policies apply. See [agent-access.md](./agent-access.md).
+
 Refresh the token with Supabase JS before it expires (the SDK does this
 automatically). To turn user tokens off on an instance, set
 `API_ALLOW_USER_TOKENS=false`; API keys keep working either way.

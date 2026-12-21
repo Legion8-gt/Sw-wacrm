@@ -27,7 +27,7 @@
 // past its own account because the account is fixed at lookup time.
 // ============================================================
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { supabaseAdmin } from '@/lib/flows/admin-client';
 import { findActiveKeyByHash, touchLastUsed } from '@/lib/api-keys/store';
@@ -37,6 +37,7 @@ import { forbidden, rateLimited, unauthorized } from '@/lib/api/v1/respond';
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { isAccountRole, type AccountRole } from './roles';
 import { scopesForRole } from './role-scopes';
+import { isLimitedAgentVisibility } from './agent-visibility';
 
 export interface ApiKeyContext {
   /**
@@ -45,7 +46,12 @@ export interface ApiKeyContext {
    * access token (the mobile app); scopes then follow their role.
    */
   authType: 'api_key' | 'user_session';
-  /** Service-role Supabase client. RLS-bypassing; scope by accountId. */
+  /**
+   * Supabase client; scope every query by accountId. Service-role
+   * (RLS-bypassing) for API keys and most user sessions. For an agent
+   * whose account limits agents to their own chats, it acts as the user
+   * so the database policies narrow results further.
+   */
   supabase: SupabaseClient;
   /** The account this key belongs to. */
   accountId: string;
@@ -159,6 +165,18 @@ function userTokensAllowed(): boolean {
  * the profile fixes the account and role. Scopes come from the role,
  * so an agent on the phone can do what an agent can do on the web.
  */
+/** A Supabase client that acts as the signed-in user, so RLS applies. */
+function userScopedClient(token: string): SupabaseClient {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    }
+  );
+}
+
 async function requireUserSession(
   token: string,
   scope?: ApiScope
@@ -189,9 +207,25 @@ async function requireUserSession(
     throw forbidden(`Your role can't use '${scope}'`);
   }
 
+  // An agent whose account limits them to their own chats must get the
+  // same view on the phone as on the web. Every `/api/v1` route scopes
+  // by account only, so for them we hand out a client that runs as the
+  // user, and the database policies (migration 077) do the rest.
+  let supabase: SupabaseClient = admin;
+  if (profile.account_role === 'agent') {
+    const { data: account } = await admin
+      .from('accounts')
+      .select('agent_visibility')
+      .eq('id', profile.account_id)
+      .maybeSingle();
+    if (isLimitedAgentVisibility(account?.agent_visibility)) {
+      supabase = userScopedClient(token);
+    }
+  }
+
   return {
     authType: 'user_session',
-    supabase: admin,
+    supabase,
     accountId: profile.account_id,
     keyId: null,
     userId: user.id,

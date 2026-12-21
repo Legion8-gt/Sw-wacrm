@@ -2487,6 +2487,32 @@
       "payNow": "Bayar",
       "loadFailed": "Tidak bisa memuat saldo.",
       "retry": "Coba lagi"
+    },
+    "agentAccess": {
+      "title": "Yang bisa dilihat agen",
+      "description": "Pilih chat, kontak, dan deal mana yang bisa dibuka anggota dengan peran Agen. Berlaku di inbox, kontak, pipeline, dasbor, laporan, dan aplikasi mobile.",
+      "options": {
+        "own": {
+          "name": "Hanya chat miliknya",
+          "desc": "Agen hanya melihat chat yang ditugaskan kepadanya, beserta kontak dan deal terkait."
+        },
+        "own_and_unassigned": {
+          "name": "Chat miliknya + antrean",
+          "desc": "Chat miliknya ditambah chat yang belum ditugaskan, jadi agen bisa mengambil chat baru sendiri."
+        },
+        "all": {
+          "name": "Semua chat",
+          "desc": "Setiap agen melihat semua chat di akun ini."
+        }
+      },
+      "alwaysAll": "Pemilik, admin, dan pengamat selalu melihat semuanya. Laporan agen hanya menampilkan angkanya sendiri.",
+      "manualRoutingWarning": "Pembagian chat otomatis sedang mati, jadi chat baru belum punya agen dan tidak terlihat oleh agen sampai admin menugaskannya. Nyalakan pembagian otomatis di Pengaturan → Inbox, atau pilih \"Chat miliknya + antrean\".",
+      "save": "Simpan",
+      "saving": "Menyimpan...",
+      "saveSuccess": "Akses agen diperbarui",
+      "saveFailed": "Tidak bisa menyimpan akses agen",
+      "loadFailed": "Tidak bisa memuat akses agen",
+      "adminOnly": "Hanya admin akun yang bisa mengubah ini."
     }
   },
   "SignupPage": {

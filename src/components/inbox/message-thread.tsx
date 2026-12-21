@@ -950,13 +950,14 @@ export function MessageThread({
     async (agentId: string | null) => {
       if (!conversation) return;
 
+      // Through the RPC rather than a plain UPDATE: an agent limited to
+      // their own chats can't see the row once it belongs to someone
+      // else, which makes a direct UPDATE fail (migration 077).
       const supabase = createClient();
-      const { data, error } = await supabase
-        .from("conversations")
-        .update({ assigned_agent_id: agentId })
-        .eq("id", conversation.id)
-        .select("assigned_agent_id")
-        .single();
+      const { data, error } = await supabase.rpc("assign_conversation", {
+        p_conversation_id: conversation.id,
+        p_agent_id: agentId,
+      });
 
       if (error) {
         console.error("Failed to update assignment:", error);
@@ -966,7 +967,7 @@ export function MessageThread({
 
       const { assignedAgentId, rejected } = resolveAssignmentResult(
         agentId,
-        data?.assigned_agent_id,
+        (data as string | null) ?? null,
       );
       if (rejected) {
         toast.error(t("assigneeNoLongerMember"));

@@ -2487,6 +2487,32 @@
       "payNow": "Pay",
       "loadFailed": "Couldn’t load the balance.",
       "retry": "Retry"
+    },
+    "agentAccess": {
+      "title": "What agents can see",
+      "description": "Choose which chats, contacts and deals someone with the Agent role can open. Applies to the inbox, contacts, pipeline, dashboard, reports and the mobile app.",
+      "options": {
+        "own": {
+          "name": "Only their own chats",
+          "desc": "Agents see only chats assigned to them, plus the contacts and deals that go with them."
+        },
+        "own_and_unassigned": {
+          "name": "Own chats + queue",
+          "desc": "Their own chats plus unassigned ones, so they can pick up new chats themselves."
+        },
+        "all": {
+          "name": "All chats",
+          "desc": "Every agent sees every chat in the account."
+        }
+      },
+      "alwaysAll": "Owners, admins and viewers always see everything. An agent's report shows only their own numbers.",
+      "manualRoutingWarning": "Auto-routing is off, so new chats stay unassigned and agents won't see them until an admin assigns them. Turn on auto-routing in Settings → Inbox, or choose \"Own chats + queue\".",
+      "save": "Save",
+      "saving": "Saving...",
+      "saveSuccess": "Agent access updated",
+      "saveFailed": "Couldn't save agent access",
+      "loadFailed": "Couldn't load agent access",
+      "adminOnly": "Only account admins can change this."
     }
   },
   "SignupPage": {
